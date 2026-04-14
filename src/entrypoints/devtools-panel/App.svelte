@@ -12,6 +12,7 @@
     type HistogramMode,
     type HistogramScale,
   } from '@/lib/scopes/histogram';
+  import type { GridKind, PanelToContent } from '@/lib/messaging/protocol';
 
   type CaptureState = 'idle' | 'starting' | 'running' | 'error';
 
@@ -21,6 +22,13 @@
   let sourceSize = $state<{ width: number; height: number } | null>(null);
   let histogramMode = $state<HistogramMode>('overlay');
   let histogramScale = $state<HistogramScale>('log');
+  let grids = $state<Record<GridKind, boolean>>({
+    thirds: false,
+    golden: false,
+    columnar: false,
+    center: false,
+  });
+  let gridError = $state<string | null>(null);
 
   let histogramCanvas: HTMLCanvasElement;
   let session: CaptureSession | null = null;
@@ -105,6 +113,24 @@
   function toggleScale() {
     histogramScale = histogramScale === 'log' ? 'linear' : 'log';
     redrawFromLastFrame();
+  }
+
+  async function sendToContent(message: PanelToContent) {
+    if (inspectedTabId == null) throw new Error('no inspected tab');
+    await browser.tabs.sendMessage(inspectedTabId, message);
+  }
+
+  async function toggleGrid(kind: GridKind) {
+    const nextEnabled = !grids[kind];
+    grids = { ...grids, [kind]: nextEnabled };
+    gridError = null;
+    try {
+      await sendToContent({ type: 'grid/toggle', kind, enabled: nextEnabled });
+    } catch (error) {
+      console.error('[scopes] grid toggle failed', error);
+      grids = { ...grids, [kind]: !nextEnabled };
+      gridError = error instanceof Error ? error.message : String(error);
+    }
   }
 </script>
 
@@ -230,11 +256,42 @@
         <span class="scope-title">grids</span>
       </header>
       <div class="grid-toggles">
-        <button type="button" class="pill">thirds</button>
-        <button type="button" class="pill">golden</button>
-        <button type="button" class="pill">columnar</button>
-        <button type="button" class="pill">center</button>
+        <button
+          type="button"
+          class="pill"
+          class:active={grids.thirds}
+          onclick={() => toggleGrid('thirds')}
+        >
+          thirds
+        </button>
+        <button
+          type="button"
+          class="pill"
+          class:active={grids.golden}
+          onclick={() => toggleGrid('golden')}
+        >
+          golden
+        </button>
+        <button
+          type="button"
+          class="pill"
+          class:active={grids.columnar}
+          onclick={() => toggleGrid('columnar')}
+        >
+          columnar
+        </button>
+        <button
+          type="button"
+          class="pill"
+          class:active={grids.center}
+          onclick={() => toggleGrid('center')}
+        >
+          center
+        </button>
       </div>
+      {#if gridError}
+        <p class="grid-error">{gridError}</p>
+      {/if}
     </section>
   </div>
 </main>
@@ -552,5 +609,13 @@
   .grid-toggles .pill {
     text-align: left;
     padding: 5px 10px;
+  }
+
+  .grid-error {
+    margin: 6px 12px 10px;
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 10px;
+    color: var(--danger);
+    word-break: break-word;
   }
 </style>
