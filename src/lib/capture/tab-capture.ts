@@ -41,12 +41,30 @@ export async function startTabCapture(streamId: string): Promise<CaptureSession>
 
   await video.play();
 
+  let stopped = false;
   return {
     stream,
     video,
     stop() {
-      stream.getTracks().forEach((track) => track.stop());
-      video.srcObject = null;
+      if (stopped) return;
+      stopped = true;
+      try {
+        stream.getTracks().forEach((track) => {
+          try {
+            track.stop();
+          } catch {
+            // ignore — track may already be stopped
+          }
+        });
+      } catch {
+        // ignore — stream may already be dead
+      }
+      try {
+        video.srcObject = null;
+        video.pause();
+      } catch {
+        // ignore
+      }
     },
   };
 }

@@ -41,18 +41,51 @@
     const id = browser.devtools?.inspectedWindow?.tabId;
     if (typeof id === 'number') inspectedTabId = id;
     window.addEventListener('resize', redrawFromLastFrame);
+    // Page-level lifecycle hooks are critical here: Svelte's onDestroy fires
+    // on component unmount, which is not reliably called when DevTools is
+    // closed. Without these, the MediaStream tracks can outlive the panel
+    // page and the browser tries to deliver frames to a dead context —
+    // which has crashed Arc in practice.
+    window.addEventListener('pagehide', forceTeardown);
+    window.addEventListener('beforeunload', forceTeardown);
   });
 
   onDestroy(() => {
-    teardown();
+    forceTeardown();
     window.removeEventListener('resize', redrawFromLastFrame);
+    window.removeEventListener('pagehide', forceTeardown);
+    window.removeEventListener('beforeunload', forceTeardown);
   });
 
+  function forceTeardown() {
+    try {
+      teardown();
+    } catch (error) {
+      console.error('[scopes] teardown error', error);
+    }
+  }
+
   function teardown() {
-    stopLoop?.();
+    try {
+      stopLoop?.();
+    } catch (error) {
+      console.error('[scopes] stopLoop error', error);
+    }
     stopLoop = null;
-    session?.stop();
-    session = null;
+    if (session) {
+      try {
+        session.stream.getTracks().forEach((track) => track.stop());
+      } catch (error) {
+        console.error('[scopes] track stop error', error);
+      }
+      try {
+        session.video.srcObject = null;
+        session.video.pause();
+      } catch {
+        // ignore
+      }
+      session = null;
+    }
     lastFrame = null;
   }
 
