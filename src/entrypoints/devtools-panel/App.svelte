@@ -2,12 +2,13 @@
   import { onMount } from 'svelte';
 
   let captureState = $state<'idle' | 'starting' | 'running' | 'error'>('idle');
-  let activeTabId = $state<number | null>(null);
+  let inspectedTabId = $state<number | null>(null);
 
-  onMount(async () => {
-    const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-    activeTabId = tab?.id ?? null;
-    captureState = 'idle';
+  onMount(() => {
+    const id = browser.devtools?.inspectedWindow?.tabId;
+    if (typeof id === 'number') {
+      inspectedTabId = id;
+    }
   });
 </script>
 
@@ -20,18 +21,20 @@
     <span class="state" data-state={captureState}>{captureState}</span>
   </header>
 
-  <section class="panel">
-    <h2>Histogram</h2>
-    <p class="muted">Capture pipeline not wired yet — this is a scaffold.</p>
-  </section>
+  <div class="columns">
+    <section class="panel">
+      <h2>Histogram</h2>
+      <p class="muted">Capture pipeline not wired yet — this is a scaffold.</p>
+    </section>
 
-  <section class="panel">
-    <h2>Grids</h2>
-    <p class="muted">Rule of thirds, golden ratio, columnar, center cross.</p>
-  </section>
+    <section class="panel">
+      <h2>Grids</h2>
+      <p class="muted">Rule of thirds, golden ratio, columnar, center cross.</p>
+    </section>
+  </div>
 
   <footer>
-    <span class="muted">tab #{activeTabId ?? '—'}</span>
+    <span class="muted">inspected tab #{inspectedTabId ?? '—'}</span>
   </footer>
 </main>
 
@@ -40,7 +43,7 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: 12px 14px;
+    padding: 12px 16px;
     gap: 14px;
   }
 
@@ -89,15 +92,24 @@
     color: var(--danger);
   }
 
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(240px, 1fr) minmax(240px, 1fr);
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+  }
+
   .panel {
     background: var(--surface-1);
     border: 1px solid var(--border);
     border-radius: 4px;
-    padding: 10px 12px;
+    padding: 12px 14px;
+    overflow: auto;
   }
 
   .panel h2 {
-    margin: 0 0 6px;
+    margin: 0 0 8px;
     font-size: 11px;
     font-weight: 600;
     text-transform: uppercase;
@@ -112,7 +124,6 @@
   }
 
   footer {
-    margin-top: auto;
     padding-top: 8px;
     border-top: 1px solid var(--border);
     font-family: ui-monospace, 'SF Mono', Menlo, monospace;

@@ -32,17 +32,21 @@ Phase 3: Vectorscope.
 
 ## User Surfaces
 
-### Side Panel — controls only
+### DevTools Panel — controls only
 
-The Chrome side panel (`chrome.sidePanel` API) is the control surface. It contains:
+A new "Scopes" tab is registered inside Chrome DevTools via `chrome.devtools.panels.create()`, sitting alongside Elements / Console / Network / Sources. It contains:
 
-- Capture state toggle (auto-starts on panel open; stops on panel close)
+- Capture state toggle (start/stop tab capture for the inspected tab)
 - Scope toggles (Histogram on/off, display mode, scale)
 - Grid overlay toggles (Thirds / Golden / Columnar / Center) with per-grid configuration
 - Opacity, size, and position controls for the overlay display
 - Per-site preference status
 
-The side panel does **not** render scope readouts. It is a configuration surface only.
+The DevTools panel does **not** render scope readouts. It is a configuration surface only.
+
+**Why DevTools instead of a side panel:** `chrome.sidePanel` is implemented unevenly across Chromium browsers (Arc, for example, does not render it reliably). `chrome.devtools.panels.create()` is universally supported. DevTools also undocks into a separate window, which pairs naturally with a fullscreen page + floating overlay — the "director's monitor beside the camera" workflow. And web developers already have DevTools open most of the time; this puts scopes where their hands already are.
+
+**Tradeoff accepted:** DevTools must be open to toggle scopes. For "visual review without DevTools" workflows, a future phase can add a keyboard shortcut to toggle grids directly, or a minimal always-on handle attached to the overlay itself. Not needed for MVP.
 
 ### Page Overlay — the display
 
@@ -62,9 +66,10 @@ All visual output — histograms, grid lines, future waveform/vectorscope — re
 
 ## Activation Model
 
-- Opening the side panel on a tab **automatically starts capture** on that tab. Closing the side panel stops it. Switching tabs re-captures on the new active tab.
-- Capture requires user activation (extension icon click or side panel open), but no window-picker dialog — `chrome.tabCapture` is targeted to the active tab.
-- Opening the side panel is the on switch. This matches the mental model of a real instrument: you turn the monitor on, you see the scopes.
+- The DevTools panel has an explicit "Start capture" toggle that the user clicks to begin tab capture. This click is the user gesture required by `chrome.tabCapture`.
+- The target tab is whatever DevTools is currently inspecting (`chrome.devtools.inspectedWindow.tabId`) — no guessing about active windows.
+- Closing the DevTools panel (or DevTools itself) stops capture.
+- No window-picker dialog — `chrome.tabCapture` is targeted to the inspected tab.
 
 ## Persistence
 
@@ -73,33 +78,33 @@ Grid configurations persist per-origin in `chrome.storage.local`. If you turn on
 ## Capture Pipeline
 
 ```
-┌──────────────┐    streamId    ┌─────────────────┐   MediaStream   ┌──────────────┐
-│  Side Panel  │ ─────────────▶ │  Content Script │ ──────────────▶ │  <video> el  │
-│  (controls)  │                │  (shadow DOM)   │                 └──────┬───────┘
-└──────────────┘                └─────────────────┘                        │
-                                                                           ▼
-                                                                ┌────────────────────┐
-                                                                │ requestVideoFrameC │
-                                                                │ allback (~30fps)   │
-                                                                └──────────┬─────────┘
-                                                                           │
-                                                                           ▼
-                                                                ┌────────────────────┐
-                                                                │ WebGL analysis     │
-                                                                │ (histogram shader) │
-                                                                └──────────┬─────────┘
-                                                                           │
-                                                                           ▼
-                                                                ┌────────────────────┐
-                                                                │ Overlay canvas     │
-                                                                │ (scope render)     │
-                                                                └────────────────────┘
+┌────────────────┐   streamId   ┌─────────────────┐  MediaStream  ┌──────────────┐
+│ DevTools Panel │ ───────────▶ │  Content Script │ ────────────▶ │  <video> el  │
+│   (controls)   │              │  (shadow DOM)   │               └──────┬───────┘
+└────────────────┘              └─────────────────┘                      │
+                                                                         ▼
+                                                              ┌────────────────────┐
+                                                              │ requestVideoFrameC │
+                                                              │ allback (~30fps)   │
+                                                              └──────────┬─────────┘
+                                                                         │
+                                                                         ▼
+                                                              ┌────────────────────┐
+                                                              │ WebGL analysis     │
+                                                              │ (histogram shader) │
+                                                              └──────────┬─────────┘
+                                                                         │
+                                                                         ▼
+                                                              ┌────────────────────┐
+                                                              │ Overlay canvas     │
+                                                              │ (scope render)     │
+                                                              └────────────────────┘
 ```
 
 **Steps:**
-1. User opens side panel on a tab.
-2. Side panel calls `chrome.tabCapture.getMediaStreamId({consumerTabId: activeTabId})`, obtains an opaque stream ID.
-3. Side panel messages the stream ID to the content script via `chrome.tabs.sendMessage`.
+1. User opens DevTools on a tab and switches to the Scopes panel, then clicks "Start capture".
+2. DevTools panel calls `chrome.tabCapture.getMediaStreamId({consumerTabId: chrome.devtools.inspectedWindow.tabId})`, obtains an opaque stream ID.
+3. DevTools panel messages the stream ID to the content script via `chrome.tabs.sendMessage`, addressing the inspected tab.
 4. Content script calls `navigator.mediaDevices.getUserMedia({video: {mandatory: {chromeMediaSource: 'tab', chromeMediaSourceId: streamId}}})`.
 5. Resulting MediaStream is attached to a hidden `<video>` element inside the shadow-DOM overlay.
 6. Per frame (via `requestVideoFrameCallback`, falling back to `requestAnimationFrame`), upload the video frame as a WebGL texture and run the active scope shaders.
@@ -133,7 +138,7 @@ Grid configurations persist per-origin in `chrome.storage.local`. If you turn on
 
 **Hybrid — modern frame, classic instrument inside.**
 
-The side panel and overlay chrome read as a modern 2026 dev tool: dark neutral surface, thin strokes, sans-serif labels, restrained spacing, subtle controls. No skeuomorphic rivets or fake CRT bezels.
+The DevTools panel and overlay chrome read as a modern 2026 dev tool: dark neutral surface, thin strokes, sans-serif labels, restrained spacing, subtle controls. No skeuomorphic rivets or fake CRT bezels.
 
 The scope readouts themselves, rendered inside that chrome, follow authentic video-monitor conventions:
 
@@ -146,12 +151,12 @@ This way the tool reads as *serious instrument* to anyone who recognizes the con
 
 ## Tech Stack
 
-- **Framework:** [WXT](https://wxt.dev) — MV3-first extension framework on Vite. Handles manifest generation, side panel wiring, content script injection, offscreen documents, and HMR.
+- **Framework:** [WXT](https://wxt.dev) — MV3-first extension framework on Vite. Handles manifest generation, devtools panel wiring, content script injection, offscreen documents, and HMR.
 - **UI layer:** [Svelte](https://svelte.dev) — compiles to tiny reactive output, ideal for instrument UIs that update per frame without React reconciliation overhead.
-- **Language:** TypeScript — type safety for WebGL bindings, message payloads, and the stream-ID dance between side panel and content script.
+- **Language:** TypeScript — type safety for WebGL bindings, message payloads, and the stream-ID dance between DevTools panel and content script.
 - **Rendering:** WebGL 2 (WebGL 1 fallback if needed) for histogram and future scope shaders. SVG for grid overlays.
 - **Storage:** `chrome.storage.local` for per-origin grid preferences.
-- **Testing:** Vitest for unit logic (shader helpers, message protocols). Playwright with Chrome extension loader for end-to-end (side panel opens → stream starts → histogram shows expected distribution on a known test page).
+- **Testing:** Vitest for unit logic (shader helpers, message protocols). Playwright with Chrome extension loader for end-to-end (DevTools panel opens → start capture → histogram shows expected distribution on a known test page).
 
 ## Performance Budget
 
@@ -162,7 +167,7 @@ This way the tool reads as *serious instrument* to anyone who recognizes the con
 
 ## Open Questions (for implementation plan, not this design)
 
-- Exact message protocol between side panel and content script (JSON schema).
+- Exact message protocol between DevTools panel and content script (JSON schema).
 - Should the overlay position persist across tabs, or reset per tab?
 - How to handle pages with CSP that blocks inline styles or `eval` — shadow DOM should be immune, but verify.
 - iframes inside the page: tab capture should capture the composed frame, but test with Stripe-style checkout iframes.
@@ -182,9 +187,9 @@ This way the tool reads as *serious instrument* to anyone who recognizes the con
 
 ## Success Criteria for MVP
 
-- Clicking the extension icon opens the side panel.
-- Opening the side panel starts tab capture on the active tab without a window-picker dialog.
+- Opening DevTools on any tab shows a "Scopes" panel alongside Elements/Console/Network.
+- Clicking "Start capture" in the Scopes panel starts tab capture on the inspected tab without a window-picker dialog.
 - Histogram overlay appears within ~500ms of capture start and updates smoothly at ~30fps.
-- Toggling grid presets in the side panel or via `Alt+G` shows grids immediately on the page.
+- Toggling grid presets in the Scopes panel shows grids immediately on the page.
 - Grid preferences persist per-origin across reloads.
 - The whole experience feels like turning on a monitor — not launching a web app.
