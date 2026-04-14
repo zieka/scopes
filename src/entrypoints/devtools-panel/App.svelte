@@ -24,10 +24,10 @@
   let histogramScale = $state<HistogramScale>('log');
   let activeGrid = $state<GridKind | null>(null);
   let gridColors = $state<Record<GridKind, string>>({
-    thirds: '#ffffff',
-    golden: '#ffd060',
-    columnar: '#6ee7b7',
-    center: '#ff6090',
+    thirds: '#ff3b3b',
+    golden: '#ff3b3b',
+    columnar: '#ff3b3b',
+    center: '#ff3b3b',
   });
   let columnCount = $state(12);
   let gridError = $state<string | null>(null);
@@ -209,34 +209,42 @@
   <div class="scope-row">
     <section class="scope-panel histogram-panel">
       <header class="scope-header">
-        <span class="scope-title">histogram</span>
+        <span class="scope-title">color histogram</span>
         <div class="scope-controls">
+          <div class="segmented" role="group" aria-label="histogram mode">
+            <button
+              type="button"
+              class="segment"
+              class:active={histogramMode === 'overlay'}
+              onclick={() => setHistogramMode('overlay')}
+            >
+              RGB
+            </button>
+            <button
+              type="button"
+              class="segment"
+              class:active={histogramMode === 'parade'}
+              onclick={() => setHistogramMode('parade')}
+            >
+              Parade
+            </button>
+            <button
+              type="button"
+              class="segment"
+              class:active={histogramMode === 'luma'}
+              onclick={() => setHistogramMode('luma')}
+            >
+              Luma
+            </button>
+          </div>
           <button
             type="button"
-            class="pill"
-            class:active={histogramMode === 'overlay'}
-            onclick={() => setHistogramMode('overlay')}
+            class="scale-toggle"
+            title={`scale: ${histogramScale}`}
+            onclick={toggleScale}
           >
-            RGB
-          </button>
-          <button
-            type="button"
-            class="pill"
-            class:active={histogramMode === 'parade'}
-            onclick={() => setHistogramMode('parade')}
-          >
-            Parade
-          </button>
-          <button
-            type="button"
-            class="pill"
-            class:active={histogramMode === 'luma'}
-            onclick={() => setHistogramMode('luma')}
-          >
-            Luma
-          </button>
-          <button type="button" class="pill divider" onclick={toggleScale}>
-            {histogramScale === 'log' ? 'log' : 'lin'}
+            <span class="scale-label">scale</span>
+            <span class="scale-value">{histogramScale === 'log' ? 'log' : 'lin'}</span>
           </button>
         </div>
       </header>
@@ -541,7 +549,8 @@
 
   .scope-controls {
     display: flex;
-    gap: 2px;
+    align-items: center;
+    gap: 10px;
   }
 
   .pill {
@@ -565,17 +574,72 @@
     background: var(--surface-3);
   }
 
-  .pill.active {
-    color: var(--text-primary);
-    background: var(--surface-3);
-    border-color: var(--border);
+  /* Segmented control for the histogram mode switcher. */
+  .segmented {
+    display: inline-flex;
+    background: var(--surface-0);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 1px;
   }
 
-  .pill.divider {
-    margin-left: 6px;
-    border-left: 1px solid var(--border);
-    padding-left: 8px;
-    border-radius: 0;
+  .segment {
+    appearance: none;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 2px 9px;
+    font: inherit;
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background 120ms, color 120ms;
+  }
+
+  .segment:hover:not(.active) {
+    color: var(--text-secondary);
+  }
+
+  .segment.active {
+    background: var(--surface-3);
+    color: var(--text-primary);
+  }
+
+  /* Scale toggle is visually distinct from the segmented control:
+     label + value, no button chrome, sits past a spacer so it reads
+     as a separate control, not a fourth mode. */
+  .scale-toggle {
+    appearance: none;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    font: inherit;
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .scale-label {
+    color: #3a3d44;
+  }
+
+  .scale-value {
+    color: var(--text-secondary);
+    min-width: 18px;
+    text-align: left;
+    transition: color 120ms;
+  }
+
+  .scale-toggle:hover .scale-value {
+    color: var(--text-primary);
   }
 
   .scope-body {
