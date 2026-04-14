@@ -1,34 +1,55 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
-  import { startTabCapture, startMirrorLoop, type CaptureSession } from '@/lib/capture/tab-capture';
+  import {
+    startTabCapture,
+    startAnalysisLoop,
+    type CaptureSession,
+    type FrameInfo,
+  } from '@/lib/capture/tab-capture';
+  import {
+    computeHistogram,
+    drawHistogram,
+    type HistogramMode,
+    type HistogramScale,
+  } from '@/lib/scopes/histogram';
 
   type CaptureState = 'idle' | 'starting' | 'running' | 'error';
 
   let captureState = $state<CaptureState>('idle');
   let inspectedTabId = $state<number | null>(null);
   let captureError = $state<string | null>(null);
-  let frameSize = $state<{ width: number; height: number } | null>(null);
+  let sourceSize = $state<{ width: number; height: number } | null>(null);
+  let histogramMode = $state<HistogramMode>('overlay');
+  let histogramScale = $state<HistogramScale>('log');
 
-  let mirrorCanvas: HTMLCanvasElement;
+  let histogramCanvas: HTMLCanvasElement;
   let session: CaptureSession | null = null;
-  let stopMirror: (() => void) | null = null;
+  let stopLoop: (() => void) | null = null;
+  let lastFrame: FrameInfo | null = null;
 
   onMount(() => {
     const id = browser.devtools?.inspectedWindow?.tabId;
-    if (typeof id === 'number') {
-      inspectedTabId = id;
-    }
+    if (typeof id === 'number') inspectedTabId = id;
+    window.addEventListener('resize', redrawFromLastFrame);
   });
 
   onDestroy(() => {
     teardown();
+    window.removeEventListener('resize', redrawFromLastFrame);
   });
 
   function teardown() {
-    stopMirror?.();
-    stopMirror = null;
+    stopLoop?.();
+    stopLoop = null;
     session?.stop();
     session = null;
+    lastFrame = null;
+  }
+
+  function redrawFromLastFrame() {
+    if (!lastFrame || !histogramCanvas) return;
+    const hist = computeHistogram(lastFrame.imageData);
+    drawHistogram(histogramCanvas, hist, { scale: histogramScale, mode: histogramMode });
   }
 
   async function startCapture() {
@@ -42,8 +63,19 @@
       if (!streamId) throw new Error('getMediaStreamId returned empty');
 
       session = await startTabCapture(streamId);
-      stopMirror = startMirrorLoop(session.video, mirrorCanvas, (w, h) => {
-        frameSize = { width: w, height: h };
+      stopLoop = startAnalysisLoop(session.video, {
+        maxWidth: 480,
+        onFirstFrame: (info) => {
+          sourceSize = { width: info.sourceWidth, height: info.sourceHeight };
+        },
+        onFrame: (info) => {
+          lastFrame = info;
+          const hist = computeHistogram(info.imageData);
+          drawHistogram(histogramCanvas, hist, {
+            scale: histogramScale,
+            mode: histogramMode,
+          });
+        },
       });
       captureState = 'running';
     } catch (error) {
@@ -58,69 +90,153 @@
     teardown();
     captureState = 'idle';
     captureError = null;
-    frameSize = null;
-    const ctx = mirrorCanvas?.getContext('2d');
-    if (ctx && mirrorCanvas) ctx.clearRect(0, 0, mirrorCanvas.width, mirrorCanvas.height);
+    sourceSize = null;
+    const ctx = histogramCanvas?.getContext('2d');
+    if (ctx && histogramCanvas) {
+      ctx.clearRect(0, 0, histogramCanvas.width, histogramCanvas.height);
+    }
+  }
+
+  function setHistogramMode(mode: HistogramMode) {
+    histogramMode = mode;
+    redrawFromLastFrame();
+  }
+
+  function toggleScale() {
+    histogramScale = histogramScale === 'log' ? 'linear' : 'log';
+    redrawFromLastFrame();
   }
 </script>
 
 <main>
-  <header>
+  <header class="toolbar">
     <div class="brand">
-      <span class="mark">●</span>
+      <span class="mark" data-state={captureState}>●</span>
       <span class="name">scopes</span>
     </div>
-    <span class="state" data-state={captureState}>{captureState}</span>
+
+    <div class="toolbar-group">
+      {#if captureState === 'running'}
+        <button type="button" class="btn btn-stop" onclick={stopCapture}>Stop</button>
+      {:else}
+        <button
+          type="button"
+          class="btn btn-primary"
+          disabled={inspectedTabId == null || captureState === 'starting'}
+          onclick={startCapture}
+        >
+          {captureState === 'starting' ? 'Starting…' : 'Start capture'}
+        </button>
+      {/if}
+    </div>
+
+    <div class="toolbar-meta">
+      {#if sourceSize}
+        <span class="meta-chip">{sourceSize.width}×{sourceSize.height}</span>
+      {/if}
+      <span class="meta-chip state" data-state={captureState}>{captureState}</span>
+    </div>
+
+    <div class="toolbar-spacer"></div>
+
+    <div class="toolbar-meta">
+      <span class="meta-label">tab</span>
+      <span class="meta-chip">#{inspectedTabId ?? '—'}</span>
+    </div>
   </header>
 
-  <div class="columns">
-    <section class="panel capture">
-      <h2>Capture</h2>
-      <div class="control-row">
-        {#if captureState === 'running'}
-          <button type="button" class="primary stop" onclick={stopCapture}>Stop</button>
-        {:else}
+  {#if captureError}
+    <div class="error-banner">
+      <span class="error-text">{captureError}</span>
+      {#if captureError.includes('not been invoked')}
+        <span class="error-hint">
+          Click <strong>Scopes</strong> in the toolbar (or press <kbd>Alt+S</kbd>), then retry.
+        </span>
+      {/if}
+    </div>
+  {/if}
+
+  <div class="scope-row">
+    <section class="scope-panel histogram-panel">
+      <header class="scope-header">
+        <span class="scope-title">histogram</span>
+        <div class="scope-controls">
           <button
             type="button"
-            class="primary"
-            disabled={inspectedTabId == null || captureState === 'starting'}
-            onclick={startCapture}
+            class="pill"
+            class:active={histogramMode === 'overlay'}
+            onclick={() => setHistogramMode('overlay')}
           >
-            {captureState === 'starting' ? 'Starting…' : 'Start capture'}
+            RGB
           </button>
-        {/if}
-        {#if frameSize}
-          <span class="muted frame-meta">{frameSize.width} × {frameSize.height}</span>
-        {/if}
-      </div>
-
-      <div class="preview" class:running={captureState === 'running'}>
-        <canvas bind:this={mirrorCanvas}></canvas>
+          <button
+            type="button"
+            class="pill"
+            class:active={histogramMode === 'parade'}
+            onclick={() => setHistogramMode('parade')}
+          >
+            Parade
+          </button>
+          <button
+            type="button"
+            class="pill"
+            class:active={histogramMode === 'luma'}
+            onclick={() => setHistogramMode('luma')}
+          >
+            Luma
+          </button>
+          <button type="button" class="pill divider" onclick={toggleScale}>
+            {histogramScale === 'log' ? 'log' : 'lin'}
+          </button>
+        </div>
+      </header>
+      <div class="scope-body">
+        <canvas bind:this={histogramCanvas}></canvas>
         {#if captureState !== 'running'}
-          <span class="preview-label">no signal</span>
+          <span class="scope-empty">no signal</span>
         {/if}
       </div>
-
-      {#if captureError}
-        <p class="error">{captureError}</p>
-        {#if captureError.includes('not been invoked')}
-          <p class="hint">
-            Click the <strong>Scopes</strong> icon in the toolbar (or press <kbd>Alt+S</kbd>),
-            then try again. Chrome requires an explicit invocation per tab before tab capture is allowed.
-          </p>
-        {/if}
-      {/if}
+      <footer class="scope-footer">
+        <span class="tick">0</span>
+        <span class="tick">25</span>
+        <span class="tick">50</span>
+        <span class="tick">75</span>
+        <span class="tick">100</span>
+      </footer>
     </section>
 
-    <section class="panel">
-      <h2>Grids</h2>
-      <p class="muted">Rule of thirds, golden ratio, columnar, center cross.</p>
+    <section class="scope-panel placeholder">
+      <header class="scope-header">
+        <span class="scope-title">waveform</span>
+        <span class="scope-phase">phase 2</span>
+      </header>
+      <div class="scope-body">
+        <span class="scope-empty">—</span>
+      </div>
+    </section>
+
+    <section class="scope-panel placeholder">
+      <header class="scope-header">
+        <span class="scope-title">vectorscope</span>
+        <span class="scope-phase">phase 3</span>
+      </header>
+      <div class="scope-body">
+        <span class="scope-empty">—</span>
+      </div>
+    </section>
+
+    <section class="scope-panel grids-panel">
+      <header class="scope-header">
+        <span class="scope-title">grids</span>
+      </header>
+      <div class="grid-toggles">
+        <button type="button" class="pill">thirds</button>
+        <button type="button" class="pill">golden</button>
+        <button type="button" class="pill">columnar</button>
+        <button type="button" class="pill">center</button>
+      </div>
     </section>
   </div>
-
-  <footer>
-    <span class="muted">inspected tab #{inspectedTabId ?? '—'}</span>
-  </footer>
 </main>
 
 <style>
@@ -128,16 +244,19 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: 12px 16px;
-    gap: 14px;
+    background: var(--surface-0);
+    color: var(--text-primary);
   }
 
-  header {
+  .toolbar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding-bottom: 10px;
+    gap: 14px;
+    padding: 8px 14px;
     border-bottom: 1px solid var(--border);
+    background: var(--surface-1);
+    flex-shrink: 0;
+    min-height: 38px;
   }
 
   .brand {
@@ -145,127 +264,136 @@
     align-items: center;
     gap: 8px;
     font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-    font-size: 13px;
-    letter-spacing: 0.02em;
-  }
-
-  .mark {
-    color: var(--accent);
-  }
-
-  .name {
+    font-size: 12px;
+    letter-spacing: 0.04em;
     color: var(--text-primary);
   }
 
-  .state {
-    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  .mark {
     font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    padding: 3px 8px;
-    border-radius: 3px;
-    background: var(--surface-2);
-    color: var(--text-secondary);
+    color: var(--text-muted);
+    transition: color 120ms;
   }
 
-  .state[data-state='running'] {
+  .mark[data-state='running'] {
     color: var(--accent);
-    background: var(--surface-3);
   }
 
-  .state[data-state='error'] {
+  .mark[data-state='error'] {
     color: var(--danger);
   }
 
-  .columns {
-    display: grid;
-    grid-template-columns: minmax(280px, 1.4fr) minmax(240px, 1fr);
-    gap: 12px;
-    flex: 1;
-    min-height: 0;
+  .name {
+    text-transform: lowercase;
   }
 
-  .panel {
-    background: var(--surface-1);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 12px 14px;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .panel h2 {
-    margin: 0 0 8px;
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-secondary);
-  }
-
-  .muted {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: 12px;
-  }
-
-  .preview {
-    position: relative;
-    flex: 1;
-    min-height: 160px;
-    background: #000;
-    border: 1px solid var(--border);
-    border-radius: 3px;
-    overflow: hidden;
+  .toolbar-group {
     display: flex;
     align-items: center;
-    justify-content: center;
+    gap: 6px;
   }
 
-  .preview canvas {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
+  .toolbar-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
 
-  .preview.running canvas {
-    display: block;
+  .toolbar-spacer {
+    flex: 1;
   }
 
-  .preview:not(.running) canvas {
-    display: none;
-  }
-
-  .preview-label {
+  .meta-label {
     font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-    font-size: 10px;
+    font-size: 9px;
     text-transform: uppercase;
     letter-spacing: 0.1em;
     color: var(--text-muted);
   }
 
-  .frame-meta {
+  .meta-chip {
     font-family: ui-monospace, 'SF Mono', Menlo, monospace;
     font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 2px;
+    background: var(--surface-2);
+    color: var(--text-secondary);
+    letter-spacing: 0.04em;
   }
 
-  .error {
-    margin: 8px 0 0;
+  .meta-chip.state {
+    text-transform: uppercase;
+  }
+
+  .meta-chip.state[data-state='running'] {
+    color: var(--accent);
+    background: rgba(110, 231, 183, 0.08);
+  }
+
+  .meta-chip.state[data-state='error'] {
+    color: var(--danger);
+  }
+
+  .btn {
+    appearance: none;
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 5px 12px;
+    border-radius: 2px;
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: background 120ms, border-color 120ms;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: #262830;
+    border-color: #3a3d44;
+  }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    color: var(--accent);
+    border-color: rgba(110, 231, 183, 0.25);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    border-color: rgba(110, 231, 183, 0.5);
+  }
+
+  .btn-stop {
+    color: var(--danger);
+    border-color: rgba(248, 113, 113, 0.3);
+  }
+
+  .btn-stop:hover {
+    border-color: rgba(248, 113, 113, 0.55);
+  }
+
+  .error-banner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding: 8px 14px;
+    border-bottom: 1px solid rgba(248, 113, 113, 0.35);
+    background: rgba(248, 113, 113, 0.06);
     font-family: ui-monospace, 'SF Mono', Menlo, monospace;
     font-size: 11px;
     color: var(--danger);
-    word-break: break-word;
   }
 
-  .hint {
-    margin: 6px 0 0;
-    font-size: 11px;
+  .error-hint {
     color: var(--text-secondary);
-    line-height: 1.5;
+    font-family: ui-sans-serif, system-ui, sans-serif;
   }
 
-  .hint kbd {
+  .error-hint kbd {
     display: inline-block;
     padding: 1px 5px;
     background: var(--surface-3);
@@ -276,49 +404,153 @@
     color: var(--text-primary);
   }
 
-  .hint strong {
-    color: var(--text-primary);
+  .scope-row {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    gap: 1px;
+    background: var(--border);
   }
 
-  .control-row {
+  .scope-panel {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface-1);
+    min-width: 0;
+  }
+
+  .histogram-panel {
+    flex: 1.4;
+  }
+
+  .placeholder {
+    flex: 1;
+  }
+
+  .grids-panel {
+    flex: 0.7;
+    min-width: 140px;
+  }
+
+  .scope-header {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
-  }
-
-  button.primary {
-    appearance: none;
-    background: var(--surface-3);
-    border: 1px solid var(--border);
-    color: var(--text-primary);
+    justify-content: space-between;
     padding: 6px 12px;
-    border-radius: 3px;
-    font: inherit;
-    font-size: 11px;
-    cursor: pointer;
-    letter-spacing: 0.02em;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    min-height: 28px;
   }
 
-  button.primary:hover:not(:disabled) {
-    background: #262830;
-    border-color: #3a3d44;
-  }
-
-  button.primary:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  button.primary.stop {
-    color: var(--danger);
-  }
-
-  footer {
-    padding-top: 8px;
-    border-top: 1px solid var(--border);
+  .scope-title {
     font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-    font-size: 10px;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
     color: var(--text-muted);
+  }
+
+  .scope-phase {
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #3a3d44;
+  }
+
+  .scope-controls {
+    display: flex;
+    gap: 2px;
+  }
+
+  .pill {
+    appearance: none;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    padding: 2px 7px;
+    border-radius: 2px;
+    font: inherit;
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: background 120ms, color 120ms, border-color 120ms;
+  }
+
+  .pill:hover {
+    color: var(--text-secondary);
+    background: var(--surface-3);
+  }
+
+  .pill.active {
+    color: var(--text-primary);
+    background: var(--surface-3);
+    border-color: var(--border);
+  }
+
+  .pill.divider {
+    margin-left: 6px;
+    border-left: 1px solid var(--border);
+    padding-left: 8px;
+    border-radius: 0;
+  }
+
+  .scope-body {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    background: #000;
+    overflow: hidden;
+  }
+
+  .scope-body canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .scope-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: #3a3d44;
+    pointer-events: none;
+  }
+
+  .scope-footer {
+    display: flex;
+    justify-content: space-between;
+    padding: 3px 12px 5px;
+    background: var(--surface-1);
+  }
+
+  .tick {
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 8px;
+    color: #3a3d44;
+    letter-spacing: 0.08em;
+  }
+
+  .grid-toggles {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+  }
+
+  .grid-toggles .pill {
+    text-align: left;
+    padding: 5px 10px;
   }
 </style>

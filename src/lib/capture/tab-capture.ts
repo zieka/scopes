@@ -51,50 +51,85 @@ export async function startTabCapture(streamId: string): Promise<CaptureSession>
   };
 }
 
-export function startMirrorLoop(
+export interface FrameInfo {
+  imageData: ImageData;
+  width: number;
+  height: number;
+  sourceWidth: number;
+  sourceHeight: number;
+}
+
+export interface AnalysisLoopOptions {
+  /** Max width to downsample frames to before analysis. Defaults to 480. */
+  maxWidth?: number;
+  /** Called once when the first frame is processed. */
+  onFirstFrame?: (info: FrameInfo) => void;
+  /** Called on every processed frame. */
+  onFrame: (info: FrameInfo) => void;
+}
+
+/**
+ * Drives per-frame capture analysis. Draws each video frame to a hidden,
+ * downsampled offscreen canvas, reads back ImageData, and hands it to the
+ * caller. Uses requestVideoFrameCallback when available, rAF otherwise.
+ */
+export function startAnalysisLoop(
   video: HTMLVideoElement,
-  canvas: HTMLCanvasElement,
-  onFirstFrame?: (width: number, height: number) => void,
+  options: AnalysisLoopOptions,
 ): () => void {
-  const ctx = canvas.getContext('2d');
+  const maxWidth = options.maxWidth ?? 480;
+  const offscreen = document.createElement('canvas');
+  const ctx = offscreen.getContext('2d', { willReadFrequently: true });
   if (!ctx) throw new Error('2d context unavailable');
 
   let stopped = false;
   let announced = false;
 
-  const draw = () => {
+  const process = () => {
     if (stopped) return;
-    const w = video.videoWidth;
-    const h = video.videoHeight;
-    if (w > 0 && h > 0) {
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
+    const sw = video.videoWidth;
+    const sh = video.videoHeight;
+    if (sw > 0 && sh > 0) {
+      const scale = Math.min(1, maxWidth / sw);
+      const w = Math.max(1, Math.round(sw * scale));
+      const h = Math.max(1, Math.round(sh * scale));
+      if (offscreen.width !== w || offscreen.height !== h) {
+        offscreen.width = w;
+        offscreen.height = h;
       }
       ctx.drawImage(video, 0, 0, w, h);
+      const imageData = ctx.getImageData(0, 0, w, h);
+      const info: FrameInfo = {
+        imageData,
+        width: w,
+        height: h,
+        sourceWidth: sw,
+        sourceHeight: sh,
+      };
       if (!announced) {
         announced = true;
-        onFirstFrame?.(w, h);
+        options.onFirstFrame?.(info);
       }
+      options.onFrame(info);
     }
   };
 
-  const hasRVFC =
-    typeof (video as HTMLVideoElement & { requestVideoFrameCallback?: unknown })
-      .requestVideoFrameCallback === 'function';
+  type RVFCHost = HTMLVideoElement & {
+    requestVideoFrameCallback?: (cb: () => void) => number;
+  };
+  const host = video as RVFCHost;
+  const hasRVFC = typeof host.requestVideoFrameCallback === 'function';
 
-  if (hasRVFC) {
-    const rvfc = (video as HTMLVideoElement & {
-      requestVideoFrameCallback: (cb: () => void) => number;
-    }).requestVideoFrameCallback;
+  if (hasRVFC && host.requestVideoFrameCallback) {
+    const schedule = host.requestVideoFrameCallback.bind(host);
     const tick = () => {
-      draw();
-      if (!stopped) rvfc.call(video, tick);
+      process();
+      if (!stopped) schedule(tick);
     };
-    rvfc.call(video, tick);
+    schedule(tick);
   } else {
     const tick = () => {
-      draw();
+      process();
       if (!stopped) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
