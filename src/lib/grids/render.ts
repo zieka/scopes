@@ -93,6 +93,7 @@ function makeRect(
   options: {
     fill?: string;
     stroke?: string;
+    strokeWidth?: number;
     dashed?: boolean;
   } = {},
 ): SVGRectElement {
@@ -104,10 +105,10 @@ function makeRect(
   rect.setAttribute('fill', options.fill ?? 'none');
   if (options.stroke) {
     rect.setAttribute('stroke', options.stroke);
-    rect.setAttribute('stroke-width', '1');
+    rect.setAttribute('stroke-width', String(options.strokeWidth ?? 1));
     rect.setAttribute('vector-effect', 'non-scaling-stroke');
   }
-  if (options.dashed) rect.setAttribute('stroke-dasharray', '4 4');
+  if (options.dashed) rect.setAttribute('stroke-dasharray', '8 6');
   return rect;
 }
 
@@ -145,11 +146,14 @@ function drawGolden(g: SVGGElement, o: Required<GridRenderOptions>) {
 
 function drawCenter(g: SVGGElement, o: Required<GridRenderOptions>) {
   const stroke = colorWithAlpha(o.color, o.strokeOpacity);
-  const strokeSoft = colorWithAlpha(o.color, Math.max(0.15, o.strokeOpacity * 0.55));
   g.appendChild(makeLine('50%', '0', '50%', '100%', stroke));
   g.appendChild(makeLine('0', '50%', '100%', '50%', stroke));
-  g.appendChild(makeRect('5%', '5%', '90%', '90%', { stroke: strokeSoft, dashed: true }));
-  g.appendChild(makeRect('10%', '10%', '80%', '80%', { stroke: strokeSoft, dashed: true }));
+  g.appendChild(
+    makeRect('5%', '5%', '90%', '90%', { stroke, strokeWidth: 2.5, dashed: true }),
+  );
+  g.appendChild(
+    makeRect('10%', '10%', '80%', '80%', { stroke, strokeWidth: 2.5, dashed: true }),
+  );
 }
 
 function drawColumnar(g: SVGGElement, o: Required<GridRenderOptions>) {
