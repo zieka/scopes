@@ -13,6 +13,7 @@
     type HistogramScale,
   } from '@/lib/scopes/histogram';
   import { drawWaveform, type WaveformMode } from '@/lib/scopes/waveform';
+  import { drawVectorscope } from '@/lib/scopes/vectorscope';
   import type { GridKind, PanelToContent } from '@/lib/messaging/protocol';
 
   type CaptureState = 'idle' | 'starting' | 'running' | 'error';
@@ -36,6 +37,7 @@
 
   let histogramCanvas: HTMLCanvasElement;
   let waveformCanvas: HTMLCanvasElement;
+  let vectorscopeCanvas: HTMLCanvasElement;
   let session: CaptureSession | null = null;
   let stopLoop: (() => void) | null = null;
   let lastFrame: FrameInfo | null = null;
@@ -106,6 +108,11 @@
         scale: histogramScale,
       });
     }
+    if (vectorscopeCanvas) {
+      drawVectorscope(vectorscopeCanvas, info.imageData, {
+        scale: histogramScale,
+      });
+    }
   }
 
   function redrawFromLastFrame() {
@@ -157,6 +164,7 @@
     sourceSize = null;
     clearCanvas(histogramCanvas);
     clearCanvas(waveformCanvas);
+    clearCanvas(vectorscopeCanvas);
   }
 
   function setHistogramMode(mode: HistogramMode) {
@@ -367,13 +375,16 @@
       </footer>
     </section>
 
-    <section class="scope-panel placeholder">
+    <section class="scope-panel vectorscope-panel">
       <header class="scope-header">
         <span class="scope-title">vectorscope</span>
-        <span class="scope-phase">phase 3</span>
+        <span class="scope-mode-hint">BT.709</span>
       </header>
-      <div class="scope-body">
-        <span class="scope-empty">—</span>
+      <div class="scope-body vectorscope-body">
+        <canvas bind:this={vectorscopeCanvas}></canvas>
+        {#if captureState !== 'running'}
+          <span class="scope-empty">no signal</span>
+        {/if}
       </div>
     </section>
 
@@ -614,8 +625,22 @@
     flex: 1.3;
   }
 
-  .placeholder {
+  .vectorscope-panel {
     flex: 1;
+  }
+
+  .vectorscope-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .scope-mode-hint {
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #3a3d44;
   }
 
   .scope-header {
@@ -635,14 +660,6 @@
     text-transform: uppercase;
     letter-spacing: 0.12em;
     color: var(--text-muted);
-  }
-
-  .scope-phase {
-    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-    font-size: 9px;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: #3a3d44;
   }
 
   .scope-controls {
