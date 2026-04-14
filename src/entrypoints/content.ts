@@ -1,6 +1,6 @@
 import { mountOverlay } from '@/lib/overlay/mount';
-import { renderGrid, renderAllGrids, defaultGridState, type GridState } from '@/lib/grids/render';
-import type { PanelToContent } from '@/lib/messaging/protocol';
+import { setActiveGrid, type GridRenderOptions } from '@/lib/grids/render';
+import type { GridKind, PanelToContent } from '@/lib/messaging/protocol';
 
 export default defineContentScript({
   matches: ['<all_urls>'],
@@ -10,13 +10,15 @@ export default defineContentScript({
     const overlay = mountOverlay();
     if (!overlay) return;
 
-    const gridState: GridState = { ...defaultGridState };
+    let activeKind: GridKind | null = null;
+    let activeOptions: GridRenderOptions = { color: '#ffffff', columns: 12 };
 
     browser.runtime.onMessage.addListener((raw, _sender, sendResponse) => {
       const message = raw as PanelToContent;
-      if (message.type === 'grid/toggle') {
-        gridState[message.kind] = message.enabled;
-        renderGrid(overlay.gridLayer, message.kind, message.enabled);
+      if (message.type === 'grid/set') {
+        activeKind = message.kind;
+        activeOptions = { color: message.color, columns: message.columns };
+        setActiveGrid(overlay.gridLayer, activeKind, activeOptions);
         sendResponse({ ok: true });
         return false;
       }
@@ -25,13 +27,9 @@ export default defineContentScript({
 
     // Columnar uses pixel coordinates — redraw on viewport resize.
     window.addEventListener('resize', () => {
-      if (gridState.columnar) {
-        renderGrid(overlay.gridLayer, 'columnar', true);
+      if (activeKind === 'columnar') {
+        setActiveGrid(overlay.gridLayer, activeKind, activeOptions);
       }
     });
-
-    // In case any grid state is recovered later (e.g. stored prefs), expose
-    // a quick re-render hook. Not wired to storage yet.
-    void renderAllGrids;
   },
 });

@@ -22,12 +22,14 @@
   let sourceSize = $state<{ width: number; height: number } | null>(null);
   let histogramMode = $state<HistogramMode>('overlay');
   let histogramScale = $state<HistogramScale>('log');
-  let grids = $state<Record<GridKind, boolean>>({
-    thirds: false,
-    golden: false,
-    columnar: false,
-    center: false,
+  let activeGrid = $state<GridKind | null>(null);
+  let gridColors = $state<Record<GridKind, string>>({
+    thirds: '#ffffff',
+    golden: '#ffd060',
+    columnar: '#6ee7b7',
+    center: '#ff6090',
   });
+  let columnCount = $state(12);
   let gridError = $state<string | null>(null);
 
   let histogramCanvas: HTMLCanvasElement;
@@ -120,16 +122,38 @@
     await browser.tabs.sendMessage(inspectedTabId, message);
   }
 
-  async function toggleGrid(kind: GridKind) {
-    const nextEnabled = !grids[kind];
-    grids = { ...grids, [kind]: nextEnabled };
+  async function applyActiveGrid() {
     gridError = null;
     try {
-      await sendToContent({ type: 'grid/toggle', kind, enabled: nextEnabled });
+      await sendToContent({
+        type: 'grid/set',
+        kind: activeGrid,
+        color: activeGrid ? gridColors[activeGrid] : '#ffffff',
+        columns: columnCount,
+      });
     } catch (error) {
-      console.error('[scopes] grid toggle failed', error);
-      grids = { ...grids, [kind]: !nextEnabled };
+      console.error('[scopes] grid set failed', error);
       gridError = error instanceof Error ? error.message : String(error);
+    }
+  }
+
+  async function selectGrid(kind: GridKind) {
+    activeGrid = activeGrid === kind ? null : kind;
+    await applyActiveGrid();
+  }
+
+  async function onGridColorChange(kind: GridKind, color: string) {
+    gridColors = { ...gridColors, [kind]: color };
+    if (activeGrid === kind) {
+      await applyActiveGrid();
+    }
+  }
+
+  async function onColumnCountChange(value: number) {
+    const clamped = Math.max(1, Math.min(48, Math.round(value)));
+    columnCount = clamped;
+    if (activeGrid === 'columnar') {
+      await applyActiveGrid();
     }
   }
 </script>
@@ -254,41 +278,45 @@
     <section class="scope-panel grids-panel">
       <header class="scope-header">
         <span class="scope-title">grids</span>
+        {#if activeGrid}
+          <button type="button" class="pill clear-pill" onclick={() => selectGrid(activeGrid!)}>
+            clear
+          </button>
+        {/if}
       </header>
-      <div class="grid-toggles">
-        <button
-          type="button"
-          class="pill"
-          class:active={grids.thirds}
-          onclick={() => toggleGrid('thirds')}
-        >
-          thirds
-        </button>
-        <button
-          type="button"
-          class="pill"
-          class:active={grids.golden}
-          onclick={() => toggleGrid('golden')}
-        >
-          golden
-        </button>
-        <button
-          type="button"
-          class="pill"
-          class:active={grids.columnar}
-          onclick={() => toggleGrid('columnar')}
-        >
-          columnar
-        </button>
-        <button
-          type="button"
-          class="pill"
-          class:active={grids.center}
-          onclick={() => toggleGrid('center')}
-        >
-          center
-        </button>
-      </div>
+      <ul class="grid-list">
+        {#each ['thirds', 'golden', 'columnar', 'center'] as const as kind}
+          <li class="grid-row" class:active={activeGrid === kind}>
+            <button
+              type="button"
+              class="grid-name"
+              onclick={() => selectGrid(kind)}
+            >
+              <span class="grid-indicator" aria-hidden="true"></span>
+              <span class="grid-label">{kind}</span>
+            </button>
+            <label class="grid-swatch" title="color">
+              <input
+                type="color"
+                value={gridColors[kind]}
+                onchange={(e) => onGridColorChange(kind, (e.currentTarget as HTMLInputElement).value)}
+              />
+            </label>
+            {#if kind === 'columnar'}
+              <label class="grid-extra" title="columns">
+                <input
+                  type="number"
+                  min="1"
+                  max="48"
+                  step="1"
+                  value={columnCount}
+                  onchange={(e) => onColumnCountChange(Number((e.currentTarget as HTMLInputElement).value))}
+                />
+              </label>
+            {/if}
+          </li>
+        {/each}
+      </ul>
       {#if gridError}
         <p class="grid-error">{gridError}</p>
       {/if}
@@ -484,11 +512,6 @@
     flex: 1;
   }
 
-  .grids-panel {
-    flex: 0.7;
-    min-width: 140px;
-  }
-
   .scope-header {
     display: flex;
     align-items: center;
@@ -599,16 +622,122 @@
     letter-spacing: 0.08em;
   }
 
-  .grid-toggles {
+  .grids-panel {
+    flex: 0.9;
+    min-width: 200px;
+  }
+
+  .clear-pill {
+    margin-left: auto;
+  }
+
+  .grid-list {
+    list-style: none;
+    margin: 0;
+    padding: 8px 6px;
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding: 10px 12px;
   }
 
-  .grid-toggles .pill {
-    text-align: left;
-    padding: 5px 10px;
+  .grid-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    border-radius: 3px;
+    border: 1px solid transparent;
+    transition: background 120ms, border-color 120ms;
+  }
+
+  .grid-row:hover {
+    background: var(--surface-2);
+  }
+
+  .grid-row.active {
+    background: rgba(110, 231, 183, 0.08);
+    border-color: rgba(110, 231, 183, 0.28);
+  }
+
+  .grid-name {
+    appearance: none;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    padding: 2px 0;
+  }
+
+  .grid-row.active .grid-name {
+    color: var(--accent);
+  }
+
+  .grid-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: transparent;
+    flex-shrink: 0;
+  }
+
+  .grid-row.active .grid-indicator {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .grid-swatch {
+    position: relative;
+    width: 20px;
+    height: 20px;
+    border-radius: 2px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .grid-swatch input[type='color'] {
+    position: absolute;
+    inset: -4px;
+    width: calc(100% + 8px);
+    height: calc(100% + 8px);
+    border: none;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .grid-extra {
+    flex-shrink: 0;
+  }
+
+  .grid-extra input[type='number'] {
+    appearance: none;
+    width: 42px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    font: inherit;
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 10px;
+    padding: 2px 5px;
+    border-radius: 2px;
+    text-align: right;
+  }
+
+  .grid-extra input[type='number']::-webkit-inner-spin-button,
+  .grid-extra input[type='number']::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
   }
 
   .grid-error {
