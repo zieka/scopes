@@ -12,6 +12,7 @@
     type HistogramMode,
     type HistogramScale,
   } from '@/lib/scopes/histogram';
+  import { drawWaveform, type WaveformMode } from '@/lib/scopes/waveform';
   import type { GridKind, PanelToContent } from '@/lib/messaging/protocol';
 
   type CaptureState = 'idle' | 'starting' | 'running' | 'error';
@@ -22,6 +23,7 @@
   let sourceSize = $state<{ width: number; height: number } | null>(null);
   let histogramMode = $state<HistogramMode>('overlay');
   let histogramScale = $state<HistogramScale>('log');
+  let waveformMode = $state<WaveformMode>('luma');
   let activeGrid = $state<GridKind | null>(null);
   let gridColors = $state<Record<GridKind, string>>({
     thirds: '#ff3b3b',
@@ -33,6 +35,7 @@
   let gridError = $state<string | null>(null);
 
   let histogramCanvas: HTMLCanvasElement;
+  let waveformCanvas: HTMLCanvasElement;
   let session: CaptureSession | null = null;
   let stopLoop: (() => void) | null = null;
   let lastFrame: FrameInfo | null = null;
@@ -89,10 +92,25 @@
     lastFrame = null;
   }
 
+  function renderScopes(info: FrameInfo) {
+    if (histogramCanvas) {
+      const hist = computeHistogram(info.imageData);
+      drawHistogram(histogramCanvas, hist, {
+        scale: histogramScale,
+        mode: histogramMode,
+      });
+    }
+    if (waveformCanvas) {
+      drawWaveform(waveformCanvas, info.imageData, {
+        mode: waveformMode,
+        scale: histogramScale,
+      });
+    }
+  }
+
   function redrawFromLastFrame() {
-    if (!lastFrame || !histogramCanvas) return;
-    const hist = computeHistogram(lastFrame.imageData);
-    drawHistogram(histogramCanvas, hist, { scale: histogramScale, mode: histogramMode });
+    if (!lastFrame) return;
+    renderScopes(lastFrame);
   }
 
   async function startCapture() {
@@ -113,11 +131,7 @@
         },
         onFrame: (info) => {
           lastFrame = info;
-          const hist = computeHistogram(info.imageData);
-          drawHistogram(histogramCanvas, hist, {
-            scale: histogramScale,
-            mode: histogramMode,
-          });
+          renderScopes(info);
         },
       });
       captureState = 'running';
@@ -129,19 +143,29 @@
     }
   }
 
+  function clearCanvas(canvas: HTMLCanvasElement | undefined | null) {
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
   function stopCapture() {
     teardown();
     captureState = 'idle';
     captureError = null;
     sourceSize = null;
-    const ctx = histogramCanvas?.getContext('2d');
-    if (ctx && histogramCanvas) {
-      ctx.clearRect(0, 0, histogramCanvas.width, histogramCanvas.height);
-    }
+    clearCanvas(histogramCanvas);
+    clearCanvas(waveformCanvas);
   }
 
   function setHistogramMode(mode: HistogramMode) {
     histogramMode = mode;
+    redrawFromLastFrame();
+  }
+
+  function setWaveformMode(mode: WaveformMode) {
+    waveformMode = mode;
     redrawFromLastFrame();
   }
 
@@ -296,14 +320,51 @@
       </footer>
     </section>
 
-    <section class="scope-panel placeholder">
+    <section class="scope-panel waveform-panel">
       <header class="scope-header">
         <span class="scope-title">waveform</span>
-        <span class="scope-phase">phase 2</span>
+        <div class="scope-controls">
+          <div class="segmented" role="group" aria-label="waveform mode">
+            <button
+              type="button"
+              class="segment"
+              class:active={waveformMode === 'luma'}
+              onclick={() => setWaveformMode('luma')}
+            >
+              Luma
+            </button>
+            <button
+              type="button"
+              class="segment"
+              class:active={waveformMode === 'parade'}
+              onclick={() => setWaveformMode('parade')}
+            >
+              Parade
+            </button>
+            <button
+              type="button"
+              class="segment"
+              class:active={waveformMode === 'rgb'}
+              onclick={() => setWaveformMode('rgb')}
+            >
+              RGB
+            </button>
+          </div>
+        </div>
       </header>
       <div class="scope-body">
-        <span class="scope-empty">—</span>
+        <canvas bind:this={waveformCanvas}></canvas>
+        {#if captureState !== 'running'}
+          <span class="scope-empty">no signal</span>
+        {/if}
       </div>
+      <footer class="scope-footer">
+        <span class="tick">L</span>
+        <span class="tick">·</span>
+        <span class="tick">C</span>
+        <span class="tick">·</span>
+        <span class="tick">R</span>
+      </footer>
     </section>
 
     <section class="scope-panel placeholder">
@@ -546,7 +607,11 @@
   }
 
   .histogram-panel {
-    flex: 1.4;
+    flex: 1.3;
+  }
+
+  .waveform-panel {
+    flex: 1.3;
   }
 
   .placeholder {
