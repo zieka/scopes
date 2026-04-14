@@ -14,5 +14,14 @@ export default defineConfig({
     action: {
       default_title: 'Open Scopes',
     },
+    commands: {
+      'open-scopes': {
+        suggested_key: {
+          default: 'Alt+S',
+          mac: 'Alt+S',
+        },
+        description: 'Open the Scopes side panel',
+      },
+    },
   },
 });
