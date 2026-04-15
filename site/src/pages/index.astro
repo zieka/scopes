@@ -1,0 +1,23 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import Navbar from '../components/marketing/Navbar.astro';
+import Hero from '../components/marketing/Hero.astro';
+import Philosophy from '../components/marketing/Philosophy.astro';
+import Scopes from '../components/marketing/Scopes.astro';
+import InstallCTA from '../components/marketing/InstallCTA.astro';
+import Footer from '../components/marketing/Footer.astro';
+---
+
+<MarketingLayout
+  title="Scopes — cinematographer-grade visual scopes for web dev"
+  description="Histogram, waveform, vectorscope, and composition grids for Chrome. Broadcast-grade instruments for the tab you're staring at."
+>
+  <Navbar />
+  <main>
+    <Hero />
+    <Philosophy />
+    <Scopes />
+    <InstallCTA />
+  </main>
+  <Footer />
+</MarketingLayout>

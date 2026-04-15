@@ -1,0 +1,60 @@
+---
+const baseUrl = import.meta.env.BASE_URL;
+---
+
+<section class="relative min-h-[85vh] flex flex-col justify-center pt-24 pb-16 px-6 overflow-hidden">
+  <div class="hero-glow"></div>
+
+  <div class="relative mx-auto max-w-5xl w-full text-center">
+    <p class="kicker mb-6">Cinematographer-grade scopes for the web</p>
+
+    <h1 class="font-semibold tracking-tight leading-[1.02] text-fg" style="font-size: clamp(2.5rem, 6vw, 5.25rem);">
+      See your page the way<br />a DP sees a shot.
+    </h1>
+
+    <p class="mt-8 mx-auto max-w-2xl text-fg-dim text-lg md:text-xl leading-relaxed">
+      Histogram, waveform, vectorscope, and composition grids —
+      broadcast-grade instruments for the tab you're staring at.
+      Stop guessing. Start seeing.
+    </p>
+
+    <div class="mt-10 flex flex-wrap justify-center gap-4">
+      <a href="#install" class="btn btn-primary">
+        Install from Chrome Web Store
+      </a>
+      <a href="https://github.com/zieka/scopes" target="_blank" rel="noopener" class="btn">
+        View source on GitHub
+      </a>
+    </div>
+  </div>
+
+  <div class="relative mx-auto max-w-5xl w-full mt-20 px-2">
+    <div class="scanlines hairline rounded-md bg-bg-lift overflow-hidden shadow-[0_0_60px_rgba(125,255,154,0.04)]">
+      <div class="hairline-bottom px-4 py-2.5 flex items-center gap-2 bg-bg-panel">
+        <div class="flex gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-fg-mute/60"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-fg-mute/60"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-fg-mute/60"></span>
+        </div>
+        <span class="ml-3 mono text-[10px] tracking-[0.15em] uppercase text-fg-mute">
+          scopes · live
+        </span>
+        <span class="ml-auto mono text-[10px] tracking-[0.15em] uppercase text-accent">
+          ● REC
+        </span>
+      </div>
+      <div class="aspect-[16/9] w-full bg-bg flex items-center justify-center">
+        <img
+          src={`${baseUrl}screenshots/hero.png`}
+          alt="Scopes extension showing histogram, waveform, vectorscope, and grid overlays on a live webpage"
+          class="w-full h-full object-cover"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+        />
+        <div class="hidden w-full h-full items-center justify-center flex-col gap-3 text-fg-mute">
+          <span class="mono text-xs tracking-[0.15em] uppercase">No signal</span>
+          <span class="mono text-[10px] tracking-[0.15em] uppercase opacity-60">hero.png — drop screenshot here</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
