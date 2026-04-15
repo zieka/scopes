@@ -17,11 +17,12 @@ const scopes = [
     id: 'waveform',
     label: '02 / WAVEFORM',
     name: 'Waveform Monitor',
-    tagline: 'Exposure across the frame, left to right.',
+    tagline: 'Where the page pulls the eye.',
     body: `A column per horizontal slice of the page, plotting the
-    luminance range at that position. Reveals uneven exposure, heavy
-    left-right imbalance, and hot spots that pull the eye. The traditional
-    instrument for setting legal broadcast levels — now pointed at a DOM tree.`,
+    luminance range at that position. Bright spikes are the places
+    the eye lands first. Spot the attention-grabbers you meant to
+    create — and the ones you didn't — before a stray highlight
+    starts competing with your actual hero.`,
     screenshot: 'waveform.png',
   },
   {
@@ -30,9 +31,10 @@ const scopes = [
     name: 'Vectorscope',
     tagline: 'Hue and saturation as a color wheel.',
     body: `Every pixel plotted as a vector from a neutral center — angle
-    is hue, distance is saturation. See whether your palette clusters
-    or scatters, whether skin tones land on the I-line, whether the
-    whole page leans warm or cool. Brand consistency you can literally see.`,
+    is hue, distance is saturation. A tight cluster means your palette
+    is holding. A chaotic spray means a third-party widget, an ad slot,
+    or a user-uploaded image is dragging its own colors onto your page.
+    Brand drift you can literally see.`,
     screenshot: 'vectorscope.png',
   },
   {
@@ -62,14 +64,14 @@ const scopes = [
       </p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
       {scopes.map((scope) => (
         <article class="group hairline rounded-md bg-bg-lift/60 overflow-hidden transition-all hover:-translate-y-0.5 hover:border-border-hi">
-          <div class="hairline-bottom aspect-[16/10] bg-bg flex items-center justify-center relative overflow-hidden">
+          <div class="hairline-bottom bg-bg relative overflow-hidden h-64 flex items-center justify-center">
             <img
               src={`${baseUrl}screenshots/${scope.screenshot}`}
               alt={`${scope.name} screenshot`}
-              class="w-full h-full object-cover"
+              class="max-w-full max-h-full w-auto h-auto object-contain"
               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
             />
             <div class="hidden absolute inset-0 items-center justify-center flex-col gap-2 text-fg-mute">
