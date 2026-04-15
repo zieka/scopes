@@ -5,7 +5,7 @@
 
 <!-- hero screenshot goes here once available: site/public/screenshots/hero.png -->
 
-[Install from Chrome Web Store](#) · [Marketing site](https://zieka.github.io/scopes/) · MIT
+[Install from Chrome Web Store](#) · [Product site](https://zieka.github.io/scopes/) · MIT
 
 ---
 
@@ -80,7 +80,7 @@ bun run zip        # zipped artifact for CWS upload (to .output/*-chrome.zip)
 bun run check      # svelte-check / typecheck
 ```
 
-## Marketing site
+## Product site
 
 The landing page lives in [`/site`](./site) as an independent Astro +
 Starlight workspace. It has its own dependencies and its own lockfile; the
@@ -113,59 +113,6 @@ That's it. The workflow reads the version from `package.json`, runs
 publishes under your existing listing. Chrome rejects the upload if the
 version was not incremented — that's the safety net against re-publishing
 the same build.
-
-### First-time Chrome Web Store setup
-
-The workflow is safe to commit before any of this exists. It just won't
-succeed until the secrets are in place.
-
-**1. Create the listing manually.**
-The Chrome Web Store API can update listings but cannot create them. So
-the very first build must be uploaded by hand at
-https://chrome.google.com/webstore/devconsole — `bun run zip` → upload the
-resulting `.output/*-chrome.zip` to a new item. Grab the 32-character item
-ID from the URL.
-
-**2. Enable the Chrome Web Store API.**
-In [Google Cloud Console](https://console.cloud.google.com/), create a
-project (or reuse one), open APIs & Services → Library, search for
-"Chrome Web Store API" and enable it.
-
-**3. Create OAuth credentials.**
-APIs & Services → Credentials → Create Credentials → OAuth client ID →
-Desktop app. Copy the client ID and client secret.
-
-**4. Obtain a refresh token.**
-Open this URL in a browser (replacing `$CLIENT_ID`):
-```
-https://accounts.google.com/o/oauth2/auth?response_type=code&scope=https://www.googleapis.com/auth/chromewebstore&client_id=$CLIENT_ID&redirect_uri=urn:ietf:wg:oauth:2.0:oob
-```
-Authorize, copy the resulting code, then exchange it for a refresh token:
-```sh
-curl "https://accounts.google.com/o/oauth2/token" \
-  -d "client_id=$CLIENT_ID" \
-  -d "client_secret=$CLIENT_SECRET" \
-  -d "code=$CODE_FROM_BROWSER" \
-  -d "grant_type=authorization_code" \
-  -d "redirect_uri=urn:ietf:wg:oauth:2.0:oob"
-```
-The response contains `refresh_token` — save it.
-
-**5. Set the four repo secrets.**
-Repo Settings → Secrets and variables → Actions → New repository secret:
-
-- `CWS_EXTENSION_ID` — 32-char item ID from step 1
-- `CWS_CLIENT_ID` — from step 3
-- `CWS_CLIENT_SECRET` — from step 3
-- `CWS_REFRESH_TOKEN` — from step 4
-
-After that, every future release is one button in the Actions tab.
-
-### One-time GitHub Pages setup
-
-Repo Settings → Pages → Source → **GitHub Actions** (not "Deploy from
-branch"). The first `deploy-site.yml` run builds fine but the deploy
-step errors out until this is flipped.
 
 ## License
 
