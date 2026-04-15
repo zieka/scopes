@@ -23,7 +23,7 @@
   let captureError = $state<string | null>(null);
   let sourceSize = $state<{ width: number; height: number } | null>(null);
   let histogramMode = $state<HistogramMode>('overlay');
-  let histogramScale = $state<HistogramScale>('log');
+  let scopeScale = $state<HistogramScale>('log');
   let waveformMode = $state<WaveformMode>('luma');
   let activeGrid = $state<GridKind | null>(null);
   let gridColors = $state<Record<GridKind, string>>({
@@ -98,19 +98,19 @@
     if (histogramCanvas) {
       const hist = computeHistogram(info.imageData);
       drawHistogram(histogramCanvas, hist, {
-        scale: histogramScale,
+        scale: scopeScale,
         mode: histogramMode,
       });
     }
     if (waveformCanvas) {
       drawWaveform(waveformCanvas, info.imageData, {
         mode: waveformMode,
-        scale: histogramScale,
+        scale: scopeScale,
       });
     }
     if (vectorscopeCanvas) {
       drawVectorscope(vectorscopeCanvas, info.imageData, {
-        scale: histogramScale,
+        scale: scopeScale,
       });
     }
   }
@@ -178,7 +178,7 @@
   }
 
   function toggleScale() {
-    histogramScale = histogramScale === 'log' ? 'linear' : 'log';
+    scopeScale = scopeScale === 'log' ? 'linear' : 'log';
     redrawFromLastFrame();
   }
 
@@ -250,6 +250,15 @@
         <span class="meta-chip">{sourceSize.width}×{sourceSize.height}</span>
       {/if}
       <span class="meta-chip state" data-state={captureState}>{captureState}</span>
+      <button
+        type="button"
+        class="scale-toggle"
+        title={`scale: ${scopeScale} — applies to all scopes`}
+        onclick={toggleScale}
+      >
+        <span class="scale-label">scale</span>
+        <span class="scale-value">{scopeScale === 'log' ? 'log' : 'lin'}</span>
+      </button>
     </div>
 
     <div class="toolbar-spacer"></div>
@@ -302,15 +311,6 @@
               Luma
             </button>
           </div>
-          <button
-            type="button"
-            class="scale-toggle"
-            title={`scale: ${histogramScale}`}
-            onclick={toggleScale}
-          >
-            <span class="scale-label">scale</span>
-            <span class="scale-value">{histogramScale === 'log' ? 'log' : 'lin'}</span>
-          </button>
         </div>
       </header>
       <div class="scope-body">
@@ -723,32 +723,33 @@
     color: var(--text-primary);
   }
 
-  /* Scale toggle is visually distinct from the segmented control:
-     label + value, no button chrome, sits past a spacer so it reads
-     as a separate control, not a fourth mode. */
+  /* Global scale toggle — lives in the toolbar because the scale applies
+     to every scope, not just the histogram. Label + value, no button
+     chrome, so it reads as a readout, not a fourth mode. */
   .scale-toggle {
     appearance: none;
     background: transparent;
     border: none;
-    padding: 0;
+    padding: 0 0 0 2px;
+    margin-left: 2px;
     cursor: pointer;
     display: inline-flex;
-    align-items: baseline;
+    align-items: center;
     gap: 5px;
     font: inherit;
     font-family: ui-monospace, 'SF Mono', Menlo, monospace;
     font-size: 9px;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
   }
 
   .scale-label {
-    color: #3a3d44;
+    color: var(--text-muted);
   }
 
   .scale-value {
     color: var(--text-secondary);
-    min-width: 18px;
+    min-width: 20px;
     text-align: left;
     transition: color 120ms;
   }
