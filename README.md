@@ -31,14 +31,42 @@ Scopes *inform* judgment — they don't verdict.
 
 ## Install
 
-- **From Chrome Web Store:** *(link once published)*
-- **From source:**
-  ```sh
-  bun install
-  bun run build
-  ```
-  Then load `.output/chrome-mv3` as an unpacked extension in
-  `chrome://extensions` with Developer mode enabled.
+### From the Chrome Web Store
+*(link once published)*
+
+### From GitHub Releases — one-liner (macOS + Linux)
+```sh
+curl -fsSL https://raw.githubusercontent.com/zieka/scopes/main/scripts/install.sh | bash
+```
+The script downloads the latest release from GitHub, extracts it to
+`~/.local/share/scopes`, and prints the exact folder path you'll paste
+into Chrome's "Load unpacked" dialog. Chrome and Chromium-based browsers
+disable drive-by `.crx` installs from outside the Web Store, so the
+one-click install step is something you have to do yourself — but the
+script handles everything up to that point, and the full instructions
+print at the end.
+
+To upgrade, re-run the same command. It overwrites the install dir in
+place and Chrome picks up the new version the next time you open it.
+
+### From GitHub Releases — manual (any platform)
+1. Grab the latest `scopes-<version>-chrome.zip` from
+   [Releases](https://github.com/zieka/scopes/releases/latest).
+2. Unzip it somewhere permanent (`~/Applications/scopes` on macOS,
+   `%LOCALAPPDATA%\scopes` on Windows).
+3. Open `chrome://extensions` (or `arc://extensions`, `brave://extensions`,
+   `edge://extensions`).
+4. Toggle on **Developer mode** (top-right).
+5. Click **Load unpacked** and select the unzipped folder.
+6. Pin Scopes to your toolbar. Hit **Alt+S** on any tab to enable scopes.
+
+### From source
+```sh
+bun install
+bun run build
+```
+Then load `.output/chrome-mv3` as an unpacked extension the same way
+described above.
 
 ## Develop
 

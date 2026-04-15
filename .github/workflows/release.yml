@@ -1,0 +1,68 @@
+name: Release extension to GitHub
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Read version from package.json
+        id: pkg
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Build & zip extension
+        run: bun run zip
+
+      - name: Locate built zip
+        id: zip
+        run: |
+          ZIP=$(ls .output/*-chrome.zip | head -n1)
+          echo "path=$ZIP" >> "$GITHUB_OUTPUT"
+          echo "name=$(basename "$ZIP")" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.pkg.outputs.version }}
+          name: v${{ steps.pkg.outputs.version }}
+          files: ${{ steps.zip.outputs.path }}
+          generate_release_notes: true
+          body: |
+            Unpacked Chrome extension for sideloading into Chrome, Arc, Brave, Edge, or any Chromium browser.
+
+            ## Install (one-liner, macOS + Linux)
+
+            ```sh
+            curl -fsSL https://raw.githubusercontent.com/zieka/scopes/main/scripts/install.sh | bash
+            ```
+
+            The script downloads this release, extracts it to `~/.local/share/scopes`, and prints the exact folder path you'll paste into Chrome.
+
+            ## Install (manual, any platform)
+
+            1. Download **${{ steps.zip.outputs.name }}** from the Assets below.
+            2. Unzip it somewhere you'll keep around (e.g. `~/Applications/scopes` on macOS, `%LOCALAPPDATA%\scopes` on Windows).
+            3. Open `chrome://extensions` (or `arc://extensions`, `brave://extensions`, `edge://extensions`).
+            4. Toggle on **Developer mode** in the top-right.
+            5. Click **Load unpacked** and select the unzipped folder.
+            6. Pin Scopes to your toolbar. Press **Alt+S** on any tab to enable scopes on it.
+
+            ## Why sideload?
+
+            Chrome and Chromium-based browsers disable `.crx` installs from outside the Web Store, so "Load unpacked" is the only sideload path. Once you've loaded it, Scopes runs exactly as it would if you'd installed from the store — same features, same hotkey, same permissions.
