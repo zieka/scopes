@@ -14,6 +14,11 @@ stats-*.json
 .wxt
 web-ext.config.ts
 
+# site workspace
+site/node_modules
+site/.astro
+site/dist
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
