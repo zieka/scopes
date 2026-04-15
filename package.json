@@ -2,7 +2,7 @@
   "name": "scopes",
   "description": "Cinematographer-grade visual scopes for web development — histogram, waveform, vectorscope, and composition grids as a Chrome extension.",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "wxt",
