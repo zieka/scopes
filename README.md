@@ -5,7 +5,7 @@
 
 <!-- hero screenshot goes here once available: site/public/screenshots/hero.png -->
 
-[Install from Chrome Web Store](#) · [Product site](https://zieka.github.io/scopes/) · MIT
+[Install from Chrome Web Store](https://chromewebstore.google.com/detail/scopes/pehngfiigfddlacpjhblhpeedlmdaaic) · [Product site](https://zieka.github.io/scopes/) · MIT
 
 ---
 
@@ -32,7 +32,8 @@ Scopes *inform* judgment — they don't verdict.
 ## Install
 
 ### From the Chrome Web Store
-*(link once published)*
+Install directly from the
+[Chrome Web Store listing](https://chromewebstore.google.com/detail/scopes/pehngfiigfddlacpjhblhpeedlmdaaic).
 
 ### From GitHub Releases — one-liner (macOS + Linux)
 ```sh
