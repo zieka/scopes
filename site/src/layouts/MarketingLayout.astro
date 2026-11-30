@@ -1,5 +1,8 @@
 ---
 import '../styles/global.css';
+import '../styles/marketing.css';
+import { hexToRgb, onColor } from '../demo/color';
+import { PATCHES, WEDGE } from '../demo/patches';
 
 interface Props {
   title: string;
@@ -8,16 +11,22 @@ interface Props {
 
 const { title, description } = Astro.props;
 const baseUrl = import.meta.env.BASE_URL;
+
+// The chart is the page's palette; the demo script rewrites the patch pairs when a patch is edited.
+const palette = [
+  ...PATCHES.map((p) => `--p${p.n}:${p.hex};--on-p${p.n}:${onColor(hexToRgb(p.hex))}`),
+  ...WEDGE.map((w) => `--w${w.step}:${w.hex};--on-w${w.step}:${onColor(hexToRgb(w.hex))}`),
+].join(';');
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" style={palette}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f4f4f1" />
     <link rel="icon" type="image/png" href={`${baseUrl}icon/128.png`} />
 
     <meta property="og:type" content="website" />
@@ -29,8 +38,21 @@ const baseUrl = import.meta.env.BASE_URL;
     <meta name="twitter:description" content={description} />
 
     <title>{title}</title>
+    <noscript>
+      <!-- NOTE: !important because the page stylesheet is injected after this block. -->
+      <style>
+        .dock,
+        .grid-overlay {
+          display: none !important;
+        }
+
+        body {
+          padding-bottom: 0 !important;
+        }
+      </style>
+    </noscript>
   </head>
-  <body class="bg-bg text-fg">
+  <body>
     <slot />
   </body>
 </html>

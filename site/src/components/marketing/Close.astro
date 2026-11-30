@@ -1,0 +1,72 @@
+---
+import InstallAction from './InstallAction.astro';
+import { INSTALL_CMD, RELEASES } from '../../demo/links';
+import { FRAME_WIDTH } from '../../demo/scene';
+
+const baseUrl = import.meta.env.BASE_URL;
+---
+
+<section class="sheet" id="devtools" data-tab="waveform">
+  <div class="sheet-in">
+    <div class="sheet-text">
+      <h2>The same panel, in your DevTools</h2>
+      <p>
+        The dock on this page is a demonstration. It runs the extension's own scope code on a
+        {FRAME_WIDTH}-pixel render of what you see. Installed, Scopes reads the real pixels of the tab you
+        inspect, continuously, the way a monitor shows a camera feed.
+      </p>
+      <ol class="steps">
+        <li><b aria-hidden="true">1</b><span>Open DevTools and pick the Scopes panel.</span></li>
+        <li>
+          <b aria-hidden="true">2</b>
+          <span>Click the Scopes icon in the toolbar, or press <kbd>Alt</kbd> <kbd>S</kbd>, to allow capture on that tab.</span>
+        </li>
+        <li><b aria-hidden="true">3</b><span>Press Start capture.</span></li>
+      </ol>
+    </div>
+
+    <figure class="sheet-figure">
+      <img
+        src={`${baseUrl}screenshots/hero.png`}
+        width="2000"
+        height="1250"
+        loading="lazy"
+        decoding="async"
+        alt="The Scopes panel docked in Chrome DevTools under a portfolio page: histogram, waveform, vectorscope and grid controls, with the center grid and safe-area frames drawn over the page."
+      />
+      <figcaption class="label">Scopes under a live page, center grid and safe areas on</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="field field-why" id="why" data-tab="vectorscope">
+  <h2>A page can pass every audit and still be flat.</h2>
+  <p>
+    Web development learned to measure almost everything about a page except the picture.
+    Colorists and cinematographers have read pictures with these instruments for decades. Scopes
+    points them at the one place a page's image lives: the rendered tab. The scopes show. You
+    judge.
+  </p>
+</section>
+
+<section class="field field-install" id="install" data-tab="vectorscope">
+  <h2>Point it at your page.</h2>
+
+  <InstallAction class="install-action" meta="Free. Open source. No tracking. No account." />
+
+  <div class="install-alt">
+    <h3>Without the store</h3>
+    <p>
+      On macOS and Linux, one line downloads the latest release and prints the folder to load in
+      <code>chrome://extensions</code>.
+    </p>
+    <div class="cmd">
+      <code id="install-command">{INSTALL_CMD}</code>
+      <button type="button" id="copy-command">Copy</button>
+    </div>
+    <p>
+      On any platform, <a href={RELEASES} target="_blank" rel="noopener">download the zip from GitHub Releases</a>
+      and load it unpacked. Scopes runs in Chrome and Chromium browsers such as Arc, Brave and Edge.
+    </p>
+  </div>
+</section>

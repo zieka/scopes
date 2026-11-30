@@ -1,177 +1,31 @@
-@import '@fontsource/inter/400.css';
-@import '@fontsource/inter/500.css';
-@import '@fontsource/inter/600.css';
-@import '@fontsource/inter/700.css';
-@import '@fontsource/jetbrains-mono/400.css';
-@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource-variable/archivo/wdth.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --bg:         #0a0a0b;
-  --bg-lift:    #111113;
-  --bg-panel:   #17171a;
-  --border:     #26262b;
-  --border-hi:  #3a3a42;
-  --fg:         #f4f4f5;
-  --fg-dim:     #a1a1aa;
-  --fg-mute:    #52525b;
-  --accent:     #7dff9a;
-  --accent-dim: #2d5a3a;
+  --ink: #050505;
+  /* NOTE: gray is reserved for the wedge and specimens. */
+  --paper: #f4f4f1;
+
+  /* NOTE: patch (--pN) and wedge (--wN) colours, each with its --on- text colour, are set on <html> from src/demo/patches.ts. */
+
+  --m: clamp(14px, 1.7vw, 24px);
+  --gap: clamp(6px, 0.7vw, 10px);
+  --rule: 2px;
+
+  --font: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --dock-bar-h: 40px;
+  --dock-open-h: clamp(216px, 46svh - 120px, 300px);
+  --dock-h: var(--dock-open-h);
+  /* NOTE: sized to the open dock even when collapsed, so sections keep their height. */
+  --region-h: calc(100svh - var(--dock-open-h));
 }
 
-* {
-  box-sizing: border-box;
-}
-
-html {
-  background: var(--bg);
-  color: var(--fg);
-  font-family: 'Inter', system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  scroll-behavior: smooth;
-}
-
-body {
-  background: var(--bg);
-  color: var(--fg);
-  margin: 0;
-  min-height: 100vh;
-  font-feature-settings: 'ss01', 'cv11';
-  position: relative;
-}
-
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.03;
-  mix-blend-mode: overlay;
-}
-
-h1, h2, h3, h4 {
-  font-family: 'Inter', system-ui, sans-serif;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--fg);
-}
-
-p {
-  color: var(--fg-dim);
-  line-height: 1.7;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-
-.kicker {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-weight: 500;
-  font-size: 0.75rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
-.mono {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.875rem 1.25rem;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  border: 1px solid var(--border);
-  border-radius: 0.375rem;
-  background: var(--bg-lift);
-  color: var(--fg);
-  transition: border-color 0.15s, background 0.15s, transform 0.15s;
-}
-
-.btn:hover {
-  border-color: var(--border-hi);
-  background: var(--bg-panel);
-}
-
-.btn-primary {
-  background: var(--accent);
-  color: #0a0a0b;
-  border-color: var(--accent);
-}
-
-.btn-primary:hover {
-  background: #8fffab;
-  border-color: #8fffab;
-  color: #0a0a0b;
-}
-
-.hairline {
-  border: 1px solid var(--border);
-}
-
-.hairline-top {
-  border-top: 1px solid var(--border);
-}
-
-.hairline-bottom {
-  border-bottom: 1px solid var(--border);
-}
-
-.scanlines {
-  position: relative;
-}
-
-.scanlines::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0.04) 0px,
-    rgba(255, 255, 255, 0.04) 1px,
-    transparent 1px,
-    transparent 3px
-  );
-  border-radius: inherit;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .scanlines::after {
-    display: none;
-  }
-}
-
-.hero-glow {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(125, 255, 154, 0.08),
-    transparent 60%
-  );
+:root.dock-collapsed {
+  --dock-h: var(--dock-bar-h);
 }

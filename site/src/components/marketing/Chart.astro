@@ -1,0 +1,70 @@
+---
+import InstallAction from './InstallAction.astro';
+import RegMark from './RegMark.astro';
+import { GITHUB } from '../../demo/links';
+import { PATCHES, WEDGE } from '../../demo/patches';
+
+const baseUrl = import.meta.env.BASE_URL;
+---
+
+<section class="chart" id="top" data-scope="vectorscope">
+  <header class="chart-head">
+    <a class="wordmark" href={baseUrl}>
+      <img src={`${baseUrl}icon/48.png`} alt="" width="28" height="28" />
+      <span>Scopes</span>
+    </a>
+    <nav class="chart-nav" aria-label="Sections">
+      <a class="nav-far" href="#histogram">The scopes</a>
+      <a class="nav-far" href="#grids">Grids</a>
+      <a href="#install">Install</a>
+      <a href={GITHUB} target="_blank" rel="noopener">Source</a>
+    </nav>
+    <RegMark />
+  </header>
+
+  <div class="chart-grid">
+    <div class="cell-title">
+      <h1><span>Know what your</span> <span>page <em>actually</em></span> <span><em>looks like.</em></span></h1>
+    </div>
+
+    <InstallAction class="cell-action" id="hero-action" meta="Free. MIT. No account." />
+
+    <div class="cell-copy">
+      <p>
+        Histogram, waveform, vectorscope and composition grids in Chrome DevTools, reading the
+        tab you are building. Live.
+      </p>
+      <p class="label cell-hint">
+        Click a patch. Watch the panel.
+        <button type="button" class="chart-reset" id="chart-reset" hidden>Reset chart</button>
+      </p>
+    </div>
+
+    <div class="patches">
+      {
+        PATCHES.map((p) => (
+          <label
+            class="patch"
+            style={`--c:var(--p${p.n});--on:var(--on-p${p.n})`}
+            data-patch={p.n}
+            data-lead={p.n}
+            data-lead-in="vectorscope"
+          >
+            <input type="color" value={p.hex} aria-label={`Patch ${p.n}, ${p.name}. Change its color`} />
+            <span class="patch-n" aria-hidden="true">{p.n}</span>
+          </label>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="wedge" role="img" aria-label="Gray scale in eleven steps, from 0 to 100">
+    {
+      WEDGE.map((w) => (
+        <span class="label" style={`background:var(--w${w.step});color:var(--on-w${w.step})`} data-lead={w.step}>
+          {w.step}
+        </span>
+      ))
+    }
+  </div>
+</section>

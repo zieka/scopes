@@ -1,23 +1,25 @@
 ---
 import MarketingLayout from '../layouts/MarketingLayout.astro';
-import Navbar from '../components/marketing/Navbar.astro';
-import Hero from '../components/marketing/Hero.astro';
-import Philosophy from '../components/marketing/Philosophy.astro';
-import Scopes from '../components/marketing/Scopes.astro';
-import InstallCTA from '../components/marketing/InstallCTA.astro';
+import Chart from '../components/marketing/Chart.astro';
+import Plates from '../components/marketing/Plates.astro';
+import Close from '../components/marketing/Close.astro';
 import Footer from '../components/marketing/Footer.astro';
+import Dock from '../components/marketing/Dock.astro';
 ---
 
 <MarketingLayout
-  title="Scopes — cinematographer-grade visual scopes for web dev"
-  description="Histogram, waveform, vectorscope, and composition grids for Chrome. Broadcast-grade instruments for the tab you're staring at."
+  title="Scopes: histogram, waveform, vectorscope and grids for Chrome DevTools"
+  description="Scopes puts a color histogram, waveform monitor, vectorscope and composition grids in Chrome DevTools, reading the live pixels of the tab you are building."
 >
-  <Navbar />
-  <main>
-    <Hero />
-    <Philosophy />
-    <Scopes />
-    <InstallCTA />
+  <main data-scene>
+    <Chart />
+    <Plates />
+    <Close />
   </main>
   <Footer />
+  <Dock />
 </MarketingLayout>
+
+<script>
+  import '../demo/main.ts';
+</script>

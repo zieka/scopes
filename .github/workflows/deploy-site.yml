@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'site/**'
+      # The landing page's live demo imports extension code from here.
+      - 'src/lib/**'
       - '.github/workflows/deploy-site.yml'
   workflow_dispatch:
 
@@ -37,6 +39,12 @@ jobs:
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
+
+      # Catches drift between the extension's types and the demo that imports them.
+      - name: Type-check
+        run: bun run check
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
 
       - name: Build
         run: bun run build
