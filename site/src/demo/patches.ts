@@ -20,7 +20,7 @@ export const PATCHES: Patch[] = [
   { n: 12, name: 'Skin, dark', hex: '#8a5a44' },
 ];
 
-// Eleven gray steps, 0 to 100, as 10% steps of sRGB value.
+// 10% steps of sRGB value.
 export const WEDGE = Array.from({ length: 11 }, (_, i) => {
   const h = Math.round((i / 10) * 255)
     .toString(16)

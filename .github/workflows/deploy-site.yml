@@ -40,6 +40,12 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # Catches drift between the extension's types and the demo that imports them.
+      - name: Type-check
+        run: bun run check
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+
       - name: Build
         run: bun run build
         env:

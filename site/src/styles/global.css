@@ -6,7 +6,7 @@
 
 :root {
   --ink: #050505;
-  /* The page ground: a white chart. Gray lives only in the wedge and the specimens. */
+  /* NOTE: gray is reserved for the wedge and specimens. */
   --paper: #f4f4f1;
 
   /* NOTE: patch (--pN) and wedge (--wN) colours, each with its --on- text colour, are set on <html> from src/demo/patches.ts. */
@@ -22,7 +22,7 @@
   --dock-bar-h: 40px;
   --dock-open-h: clamp(216px, 46svh - 120px, 300px);
   --dock-h: var(--dock-open-h);
-  /* NOTE: sections size to the open dock even when it is collapsed, so collapsing never reflows the page. */
+  /* NOTE: sized to the open dock even when collapsed, so sections keep their height. */
   --region-h: calc(100svh - var(--dock-open-h));
 }
 

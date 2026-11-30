@@ -10,9 +10,11 @@ import { setActiveGrid } from '@ext/grids/render';
 import type { GridKind } from '@ext/messaging/protocol';
 import { hexToRgb, onColor } from './color';
 import { createLeaders } from './leaders';
+import { HISTOGRAM_MODES, WAVEFORM_MODES, isPane, type Pane } from './panes';
 import { createScene } from './scene';
 
-type CaptureState = 'idle' | 'running';
+// NOTE: `off` is what the server renders and what a failure falls back to; `idle` is the panel's own stopped state.
+type DemoState = 'off' | 'idle' | 'running';
 
 // NOTE: the longest CSS transition on the page (specimens, 450ms) plus slack.
 const SETTLE_MS = 700;
@@ -20,10 +22,24 @@ const SETTLE_MS = 700;
 const root = document.documentElement;
 const dock = document.getElementById('dock');
 
-if (dock) start(dock);
+if (dock) {
+  try {
+    start(dock);
+  } catch (error) {
+    // The dock is server-rendered as off, so a failed start already reads honestly.
+    console.error('[scopes demo] could not start', error);
+  }
+}
 
 function start(dock: HTMLElement) {
-  const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  function byId<T extends HTMLElement>(id: string): T {
+    const el = document.getElementById(id);
+    if (!el) throw new Error(`#${id} is missing`);
+    return el as T;
+  }
+  const pickMode = <T extends string>(modes: readonly (readonly [T, string])[], value?: string) =>
+    modes.find(([id]) => id === value)?.[0];
+
   const canvases = {
     histogram: byId<HTMLCanvasElement>('scope-histogram'),
     waveform: byId<HTMLCanvasElement>('scope-waveform'),
@@ -37,9 +53,9 @@ function start(dock: HTMLElement) {
   });
   const scene = createScene([...document.querySelectorAll('[data-scene]')]);
 
-  let state: CaptureState = 'idle';
-  let histogramMode: HistogramMode = 'overlay';
-  let waveformMode: WaveformMode = 'luma';
+  let state: DemoState = 'off';
+  let histogramMode: HistogramMode = HISTOGRAM_MODES[0][0];
+  let waveformMode: WaveformMode = WAVEFORM_MODES[0][0];
   let scale: HistogramScale = 'log';
   let collapsed = false;
   let geometryStale = true;
@@ -71,19 +87,26 @@ function start(dock: HTMLElement) {
   function tick(now: number) {
     raf = 0;
     // PERF: a collapsed dock has nothing on screen to redraw.
-    if (state === 'running' && !collapsed) {
-      if (geometryStale) {
-        scene.collect();
-        leaders.scan();
-        geometryStale = false;
-      }
-      const region = dock.getBoundingClientRect().top;
-      followSection(region);
-      // PERF: the narrow-screen grids tab shows no scope, so nothing would read the frame.
-      const frame = Object.values(canvases).some(shown) ? scene.paint(region) : null;
-      if (frame) {
-        render(frame);
-        leaders.update(region, { histogram: histogramMode, waveform: waveformMode });
+    if (state === 'running' && scene && !collapsed) {
+      try {
+        if (geometryStale) {
+          scene.collect();
+          leaders.scan();
+          geometryStale = false;
+        }
+        const region = dock.getBoundingClientRect().top;
+        followSection(region);
+        // PERF: the narrow-screen grids tab shows no scope, so nothing would read the frame.
+        const frame = Object.values(canvases).some(shown) ? scene.paint(region) : null;
+        if (frame) {
+          render(frame);
+          leaders.update(region, { histogram: histogramMode, waveform: waveformMode });
+        }
+      } catch (error) {
+        // Without this the dock would keep saying "running" over frozen scopes.
+        console.error('[scopes demo] frame failed', error);
+        setState('off');
+        return;
       }
     }
     // WARNING: work inside the tick can call markDirty; scheduling again here would fork the loop.
@@ -106,32 +129,33 @@ function start(dock: HTMLElement) {
     }
   }
 
-  // --- capture: same states and words as the extension's panel
+  // --- capture: the panel's idle/running states and words, plus `off` for a demo that cannot run
 
   const captureButton = byId<HTMLButtonElement>('dock-capture');
   const stateChip = byId('dock-state');
   const sizeChip = byId('dock-size');
+  const empties = dock.querySelectorAll<HTMLElement>('.pane-empty');
 
-  function setState(next: CaptureState) {
+  function setState(next: DemoState) {
     state = next;
     dock.dataset.state = next;
     stateChip.textContent = next;
     captureButton.textContent = next === 'running' ? 'Stop' : 'Start capture';
-    if (next === 'idle') {
-      for (const canvas of Object.values(canvases)) {
-        canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
-      }
-      leaders.clear();
-      sizeChip.hidden = true;
-      frameSize = '';
-    } else {
+    captureButton.disabled = next === 'off';
+    for (const empty of empties) empty.textContent = next === 'off' ? 'demo unavailable' : 'no signal';
+    if (next === 'running') {
       invalidate();
+      return;
     }
+    for (const canvas of Object.values(canvases)) {
+      canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    leaders.clear();
+    sizeChip.hidden = true;
+    frameSize = '';
   }
 
   captureButton.addEventListener('click', () => setState(state === 'running' ? 'idle' : 'running'));
-
-  // --- scope controls
 
   const scaleButton = byId<HTMLButtonElement>('dock-scale');
   const scaleValue = byId('dock-scale-value');
@@ -146,9 +170,10 @@ function start(dock: HTMLElement) {
     group.addEventListener('click', (event) => {
       const button = (event.target as Element).closest<HTMLButtonElement>('button[data-mode]');
       if (!button) return;
+      const mode = button.dataset.mode;
+      if (group.dataset.seg === 'histogram') histogramMode = pickMode(HISTOGRAM_MODES, mode) ?? histogramMode;
+      else if (group.dataset.seg === 'waveform') waveformMode = pickMode(WAVEFORM_MODES, mode) ?? waveformMode;
       pressOnly(group, button);
-      if (group.dataset.seg === 'histogram') histogramMode = button.dataset.mode as HistogramMode;
-      else waveformMode = button.dataset.mode as WaveformMode;
       markDirty();
     });
   }
@@ -169,15 +194,16 @@ function start(dock: HTMLElement) {
   });
 
   const tabs = [...dock.querySelectorAll<HTMLButtonElement>('[data-tab-for]')];
-  function showTab(name: string) {
+  function showTab(name: Pane) {
     dock.dataset.tab = name;
     for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.tabFor === name));
     markDirty();
   }
   for (const tab of tabs) {
     tab.addEventListener('click', () => {
+      if (!isPane(tab.dataset.tabFor)) return;
       tabPicked = true;
-      showTab(tab.dataset.tabFor!);
+      showTab(tab.dataset.tabFor);
     });
   }
 
@@ -190,14 +216,15 @@ function start(dock: HTMLElement) {
     });
     const scope = current?.dataset.scope ?? '';
     // Sections about no single scope still name the pane worth showing on narrow screens.
-    const tab = scope || current?.dataset.tab || '';
+    const tab = scope || current?.dataset.tab;
     if (dock.dataset.focus !== scope) dock.dataset.focus = scope;
     // Once someone picks a tab by hand, stop switching it under them.
-    if (tab && !tabPicked && dock.dataset.tab !== tab) showTab(tab);
+    if (isPane(tab) && !tabPicked && dock.dataset.tab !== tab) showTab(tab);
   }
 
-  new IntersectionObserver(([entry]) => {
-    dock.classList.toggle('show-install', !entry.isIntersecting);
+  new IntersectionObserver((entries) => {
+    // One callback can carry several entries; only the newest says where the button is now.
+    dock.classList.toggle('show-install', !entries.at(-1)?.isIntersecting);
   }).observe(byId('hero-action'));
 
   // --- chart: every patch is a colour input
@@ -231,10 +258,10 @@ function start(dock: HTMLElement) {
     patchInputs[0]?.focus();
   });
 
-  // PERF: the dock is not in the frame, so pointer and focus moves inside it change nothing the scopes read.
   const leadOf = (event: Event) => (event.target as Element | null)?.closest?.<HTMLElement>('[data-lead]') ?? null;
   for (const type of ['pointerover', 'focusin'] as const) {
     document.addEventListener(type, (event) => {
+      // PERF: the dock is not in the frame, so pointer and focus moves inside it change nothing the scopes read.
       if (insideDock(event)) return;
       leaders.setHot(leadOf(event));
       markDirty();
@@ -251,7 +278,7 @@ function start(dock: HTMLElement) {
   // --- specimens: one state attribute per plate, read by CSS
 
   for (const group of document.querySelectorAll<HTMLElement>('[data-spec]')) {
-    const plate = byId(group.dataset.spec!);
+    const plate = byId(group.dataset.spec ?? '');
     const caption = plate.querySelector<HTMLElement>('[data-spec-caption]')!;
     group.addEventListener('click', (event) => {
       const button = (event.target as Element).closest<HTMLButtonElement>('button');
@@ -272,7 +299,7 @@ function start(dock: HTMLElement) {
 
   // --- grids: the extension's renderer over this page
 
-  const overlay = document.getElementById('grid-overlay') as unknown as SVGSVGElement;
+  const overlay = byId('grid-overlay') as unknown as SVGSVGElement;
   const gridButtons = [...document.querySelectorAll<HTMLButtonElement>('button[data-grid]')];
   const gridClear = byId('grid-clear');
   const columnsInput = byId<HTMLInputElement>('grid-columns');
@@ -290,6 +317,7 @@ function start(dock: HTMLElement) {
       button.closest('.grid-row')?.classList.toggle('is-active', on);
     }
     gridClear.hidden = activeGrid === null;
+    markDirty(SETTLE_MS);
   }
 
   for (const button of gridButtons) {
@@ -314,17 +342,22 @@ function start(dock: HTMLElement) {
     if (activeGrid === 'columnar') applyGrid();
   });
 
-  // --- install command
-
   const copy = byId('copy-command');
+  const command = byId('install-command');
+  function labelCopy(text: string) {
+    copy.textContent = text;
+    // The label's width changed, and the button is part of the frame.
+    invalidate();
+  }
   copy.addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText(byId('install-command').textContent ?? '');
-      copy.textContent = 'Copied';
-    } catch {
-      copy.textContent = 'Copy failed. Select the command instead';
+      await navigator.clipboard.writeText(command.textContent ?? '');
+      labelCopy('Copied');
+    } catch (error) {
+      console.warn('[scopes demo] clipboard write failed', error);
+      labelCopy('Copy failed. Select the command instead');
     }
-    window.setTimeout(() => (copy.textContent = 'Copy'), 2400);
+    window.setTimeout(() => labelCopy('Copy'), 2400);
   });
 
   // --- what makes the frame change
@@ -347,5 +380,8 @@ function start(dock: HTMLElement) {
     if (!insideDock(event)) markDirty(SETTLE_MS);
   });
 
-  setState('running');
+  // The server renders these disabled; they work now that their listeners exist.
+  toggle.disabled = false;
+  scaleButton.disabled = false;
+  setState(scene ? 'running' : 'off');
 }

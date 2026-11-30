@@ -20,7 +20,7 @@ type Item =
       h: number;
       font: string;
       spacing: string;
-      stretch: string;
+      stretch: CanvasFontStretch;
     }
   | { kind: 'img'; el: HTMLImageElement; x: number; y: number; w: number; h: number };
 
@@ -30,7 +30,7 @@ const TRANSPARENT = /^rgba\(\s*0,\s*0,\s*0,\s*0\s*\)$|^transparent$/;
 // PERF: same cap the extension applies to captured frames before analysis.
 export const FRAME_WIDTH = 480;
 
-const STRETCH: Array<[number, string]> = [
+const STRETCH: Array<[number, CanvasFontStretch]> = [
   [56, 'ultra-condensed'],
   [69, 'extra-condensed'],
   [81, 'condensed'],
@@ -40,7 +40,7 @@ const STRETCH: Array<[number, string]> = [
   [1000, 'expanded'],
 ];
 
-function stretchKeyword(value: string): string {
+function stretchKeyword(value: string): CanvasFontStretch {
   const pct = parseFloat(value);
   if (!Number.isFinite(pct)) return 'normal';
   return STRETCH.find(([max]) => pct <= max)![1];
@@ -53,9 +53,11 @@ export interface Scene {
   paint(regionHeight: number): ImageData | null;
 }
 
-export function createScene(roots: Element[]): Scene {
+/** Null when the browser gives no 2D canvas, so the caller can say the demo is off instead of running blind. */
+export function createScene(roots: Element[]): Scene | null {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return null;
   const bodyStyle = getComputedStyle(document.body);
   let items: Item[] = [];
 
@@ -95,9 +97,8 @@ export function createScene(roots: Element[]): Scene {
     if (visible && rect.width > 0 && rect.height > 0) {
       const x = rect.left + sx;
       const y = rect.top + sy;
-      if (!TRANSPARENT.test(cs.backgroundColor)) {
-        items.push({ kind: 'rect', cs, prop: 'backgroundColor', x, y, w: rect.width, h: rect.height });
-      }
+      // WARNING: no transparency filter here. A control that is clear now may be filled once pressed; paint() skips clear ones.
+      items.push({ kind: 'rect', cs, prop: 'backgroundColor', x, y, w: rect.width, h: rect.height });
       const top = parseFloat(cs.borderTopWidth);
       const right = parseFloat(cs.borderRightWidth);
       const bottom = parseFloat(cs.borderBottomWidth);
@@ -129,7 +130,7 @@ export function createScene(roots: Element[]): Scene {
     },
 
     paint(regionHeight) {
-      if (!ctx || regionHeight <= 0) return null;
+      if (regionHeight <= 0) return null;
       const vw = document.documentElement.clientWidth;
       const width = Math.min(FRAME_WIDTH, vw);
       const scale = width / vw;
@@ -159,9 +160,9 @@ export function createScene(roots: Element[]): Scene {
             font = item.font;
             ctx.font = font;
           }
-          // NOTE: not in every browser; without them condensed labels paint slightly wide.
+          // NOTE: letterSpacing and fontStretch are not in every browser; without them condensed labels paint slightly wide.
           if ('letterSpacing' in ctx) ctx.letterSpacing = item.spacing;
-          if ('fontStretch' in ctx) ctx.fontStretch = item.stretch as CanvasFontStretch;
+          if ('fontStretch' in ctx) ctx.fontStretch = item.stretch;
           ctx.fillStyle = item.cs.color;
           ctx.fillText(item.text, item.x, item.y + item.h / 2);
         } else if (item.el.complete && item.el.naturalWidth > 0) {

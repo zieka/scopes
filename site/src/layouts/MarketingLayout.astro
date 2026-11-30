@@ -38,6 +38,19 @@ const palette = [
     <meta name="twitter:description" content={description} />
 
     <title>{title}</title>
+    <noscript>
+      <!-- NOTE: !important because the page stylesheet is injected after this block. -->
+      <style>
+        .dock,
+        .grid-overlay {
+          display: none !important;
+        }
+
+        body {
+          padding-bottom: 0 !important;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
     <slot />

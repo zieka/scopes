@@ -1,14 +1,13 @@
 import type { HistogramMode } from '@ext/scopes/histogram';
 import type { WaveformMode } from '@ext/scopes/waveform';
 import { cbcr709, luma709, parseCssColor, type RGB } from './color';
-
-type Scope = 'histogram' | 'waveform' | 'vectorscope';
+import { isScope, type Scope } from './panes';
 
 interface Lead {
   el: HTMLElement;
   label: string;
-  // Scopes that label this element without hover: any of h, w, v.
-  scopes: string;
+  // Scopes that label this element even when it is not hot.
+  scopes: ReadonlySet<Scope>;
   cs: CSSStyleDeclaration;
 }
 
@@ -24,7 +23,7 @@ interface Placement {
   isHot: boolean;
   // Waveform: the trace is too near the top for a label above it.
   low?: boolean;
-  // Vectorscope: where the number sits relative to its marker.
+  // Vectorscope: where the label sits relative to its marker.
   dx?: number;
   dy?: number;
 }
@@ -34,7 +33,7 @@ const NEUTRAL = '#e7e8ea';
 // Below this chroma a colour sits on the vectorscope's centre and a label would only add clutter.
 const MIN_CHROMA = 4;
 
-// Vectorscope label slots in try order: straight out from the centre, then swung to either side.
+// Vectorscope label slots in try order: straight out from the centre, swung to either side, then inward.
 const TURNS = [0, 0.85, -0.85, 1.7, -1.7, Math.PI];
 const REACHES = [15, 24, 33];
 const MARKER_HALF = 7;
@@ -48,7 +47,7 @@ export interface Leaders {
   clear(): void;
 }
 
-/** Numbered labels over the scope canvases, tying each trace to the page element that made it. */
+/** Labels over the scope canvases, tying each trace to the page element that made it. */
 export function createLeaders(layers: Record<Scope, HTMLElement>): Leaders {
   let leads: Lead[] = [];
   let hot: HTMLElement | null = null;
@@ -128,13 +127,13 @@ export function createLeaders(layers: Record<Scope, HTMLElement>): Leaders {
     });
   }
 
-  // Each number takes the first slot that overlaps no marker and no other number.
+  // Each label takes the first slot that overlaps no marker and no other label.
   function layoutVectorscope() {
     const layer = layers.vectorscope;
     const w = layer.clientWidth;
     const h = layer.clientHeight;
     const placed: Array<{ x: number; y: number; halfW: number }> = [];
-    // The hovered patch picks first, so its label gets the clearest slot.
+    // The hot lead picks first, so its label gets the clearest slot.
     const order = [...vectorMarks].sort((a, b) => Number(b.isHot) - Number(a.isHot));
 
     for (const mark of order) {
@@ -178,7 +177,7 @@ export function createLeaders(layers: Record<Scope, HTMLElement>): Leaders {
       leads = [...document.querySelectorAll<HTMLElement>('[data-lead]')].map((el) => ({
         el,
         label: el.dataset.lead ?? '',
-        scopes: el.dataset.leadIn ?? '',
+        scopes: new Set((el.dataset.leadIn ?? '').split(' ').filter(isScope)),
         cs: getComputedStyle(el),
       }));
     },
@@ -195,9 +194,9 @@ export function createLeaders(layers: Record<Scope, HTMLElement>): Leaders {
         if (!rgb) continue;
         const isHot = lead.el === hot;
         hotVisible ||= isHot;
-        if (isHot || lead.scopes.includes('h')) placeHistogram(rgb, lead, modes.histogram, isHot);
-        if (isHot || lead.scopes.includes('w')) placeWaveform(rgb, lead, rect, vw, modes.waveform, isHot);
-        if (isHot || lead.scopes.includes('v')) markVectorscope(rgb, lead, isHot);
+        if (isHot || lead.scopes.has('histogram')) placeHistogram(rgb, lead, modes.histogram, isHot);
+        if (isHot || lead.scopes.has('waveform')) placeWaveform(rgb, lead, rect, vw, modes.waveform, isHot);
+        if (isHot || lead.scopes.has('vectorscope')) markVectorscope(rgb, lead, isHot);
       }
       layoutVectorscope();
       hideUnused();

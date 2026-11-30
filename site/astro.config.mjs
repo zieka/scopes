@@ -2,15 +2,13 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import tailwind from '@astrojs/tailwind';
-import { transformWithEsbuild } from 'vite';
+import { normalizePath, transformWithEsbuild } from 'vite';
 
-// The extension's source, which the landing page imports as `@ext/*` (see tsconfig paths).
-const EXT_SRC = fileURLToPath(new URL('../src/', import.meta.url));
+// Extension source root; the site imports src/lib as `@ext/*` (tsconfig paths).
+// NOTE: normalized because Vite ids use forward slashes on every OS.
+const EXT_SRC = normalizePath(fileURLToPath(new URL('../src/', import.meta.url)));
 
-/**
- * Compiles extension TypeScript without a tsconfig lookup.
- * HACK: Vite would read the repo-root tsconfig, which extends a file only `wxt prepare` generates.
- */
+// HACK: compiled here because Vite would read the repo-root tsconfig, which extends a file only `wxt prepare` generates.
 function extensionSource() {
   return {
     name: 'scopes:extension-source',
@@ -19,6 +17,7 @@ function extensionSource() {
       if (!file.startsWith(EXT_SRC) || !file.endsWith('.ts')) return;
       const out = await transformWithEsbuild(code, file, {
         loader: 'ts',
+        // WARNING: must be a string; an object makes Vite look the tsconfig up again.
         tsconfigRaw: '{"compilerOptions":{"verbatimModuleSyntax":true}}',
       });
       return { code: out.code, map: out.map };
@@ -43,7 +42,7 @@ export default defineConfig({
   ],
   vite: {
     plugins: [extensionSource()],
-    // Hand those files to the plugin above instead of Vite's own TypeScript step.
+    // Extension files go to extensionSource(); /\.js$/ restates Vite's default.
     esbuild: { exclude: [/\.js$/, `${EXT_SRC}**`] },
     server: { fs: { allow: ['..'] } },
   },
