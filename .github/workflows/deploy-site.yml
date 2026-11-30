@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'site/**'
+      # The landing page's live demo imports extension code from here.
+      - 'src/lib/**'
       - '.github/workflows/deploy-site.yml'
   workflow_dispatch:
 

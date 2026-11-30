@@ -1,0 +1,806 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T07:55:28Z",
+  "title": "Design System: Scopes",
+  "extensions": {
+    "colorMeta": {
+      "patch-1": {
+        "role": "secondary",
+        "displayName": "1 Vermilion",
+        "canonical": "#e2401c",
+        "tonalRamp": [
+          "#1e0100",
+          "#480b01",
+          "#7a1801",
+          "#ae2806",
+          "#df4423",
+          "#fd775a",
+          "#fdb5a4",
+          "#ffe9e4"
+        ]
+      },
+      "patch-2": {
+        "role": "secondary",
+        "displayName": "2 Orange",
+        "canonical": "#ef7d1a",
+        "tonalRamp": [
+          "#170600",
+          "#3c1b02",
+          "#673104",
+          "#934b0b",
+          "#c4650e",
+          "#e98a46",
+          "#fdb88b",
+          "#ffeadd"
+        ]
+      },
+      "patch-3": {
+        "role": "secondary",
+        "displayName": "3 Yellow",
+        "canonical": "#f2c300",
+        "tonalRamp": [
+          "#100a00",
+          "#2e2402",
+          "#514003",
+          "#765e0a",
+          "#9d7f0c",
+          "#c6a119",
+          "#e1c77c",
+          "#f7eed4"
+        ]
+      },
+      "patch-4": {
+        "role": "secondary",
+        "displayName": "4 Lime",
+        "canonical": "#8fbf2f",
+        "tonalRamp": [
+          "#070e00",
+          "#1d2a02",
+          "#354a04",
+          "#4f6d0c",
+          "#6a920f",
+          "#8db548",
+          "#b8d68d",
+          "#e8f3da"
+        ]
+      },
+      "patch-5": {
+        "role": "secondary",
+        "displayName": "5 Green",
+        "canonical": "#1f9d55",
+        "tonalRamp": [
+          "#001004",
+          "#002e13",
+          "#065027",
+          "#00753a",
+          "#249a55",
+          "#62bb7e",
+          "#9edaae",
+          "#e0f5e5"
+        ]
+      },
+      "patch-6": {
+        "role": "secondary",
+        "displayName": "6 Teal",
+        "canonical": "#00a08a",
+        "tonalRamp": [
+          "#000f0b",
+          "#002c25",
+          "#084d42",
+          "#037161",
+          "#199783",
+          "#58b9a5",
+          "#99d8c9",
+          "#def4ee"
+        ]
+      },
+      "patch-7": {
+        "role": "secondary",
+        "displayName": "7 Cyan",
+        "canonical": "#00a3c4",
+        "tonalRamp": [
+          "#000e13",
+          "#012a35",
+          "#004a5b",
+          "#056c83",
+          "#0091af",
+          "#51b4cf",
+          "#95d5e8",
+          "#ddf3fa"
+        ]
+      },
+      "patch-8": {
+        "role": "secondary",
+        "displayName": "8 Blue",
+        "canonical": "#2a48c9",
+        "tonalRamp": [
+          "#020034",
+          "#090a72",
+          "#192ca6",
+          "#3050d2",
+          "#4f76f6",
+          "#7fa1fb",
+          "#b3c8fd",
+          "#e8eefe"
+        ]
+      },
+      "patch-9": {
+        "role": "secondary",
+        "displayName": "9 Violet",
+        "canonical": "#6a3fa0",
+        "tonalRamp": [
+          "#120026",
+          "#310a55",
+          "#512681",
+          "#7147a8",
+          "#926acb",
+          "#b391e8",
+          "#d3bcfa",
+          "#f1ebfe"
+        ]
+      },
+      "patch-10": {
+        "role": "secondary",
+        "displayName": "10 Magenta",
+        "canonical": "#c2338f",
+        "tonalRamp": [
+          "#1c0011",
+          "#460330",
+          "#760653",
+          "#a81179",
+          "#ce459a",
+          "#ec75bb",
+          "#feacd8",
+          "#ffe7f3"
+        ]
+      },
+      "patch-11": {
+        "role": "secondary",
+        "displayName": "11 Skin, light",
+        "canonical": "#d9a384",
+        "tonalRamp": [
+          "#180600",
+          "#3c1a04",
+          "#61351a",
+          "#845437",
+          "#a77559",
+          "#c79a81",
+          "#e2c2af",
+          "#f8ece5"
+        ]
+      },
+      "patch-12": {
+        "role": "secondary",
+        "displayName": "12 Skin, dark",
+        "canonical": "#8a5a44",
+        "tonalRamp": [
+          "#180501",
+          "#3c1b0a",
+          "#603521",
+          "#83543e",
+          "#a6755f",
+          "#c69a86",
+          "#e2c1b3",
+          "#f8ece6"
+        ]
+      },
+      "wedge-0": {
+        "role": "neutral",
+        "displayName": "Wedge 0",
+        "canonical": "#000000",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#4d4d4d",
+          "#666666",
+          "#999999",
+          "#b3b3b3",
+          "#cccccc",
+          "#e6e6e6"
+        ]
+      },
+      "wedge-10": {
+        "role": "neutral",
+        "displayName": "Wedge 10",
+        "canonical": "#1a1a1a",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#4d4d4d",
+          "#666666",
+          "#999999",
+          "#b3b3b3",
+          "#cccccc",
+          "#e6e6e6"
+        ]
+      },
+      "wedge-20": {
+        "role": "neutral",
+        "displayName": "Wedge 20",
+        "canonical": "#333333",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#4d4d4d",
+          "#666666",
+          "#999999",
+          "#b3b3b3",
+          "#cccccc",
+          "#e6e6e6"
+        ]
+      },
+      "wedge-30": {
+        "role": "neutral",
+        "displayName": "Wedge 30",
+        "canonical": "#4d4d4d",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#4d4d4d",
+          "#666666",
+          "#999999",
+          "#b3b3b3",
+          "#cccccc",
+          "#e6e6e6"
+        ]
+      },
+      "wedge-40": {
+        "role": "neutral",
+        "displayName": "Wedge 40",
+        "canonical": "#666666",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#4d4d4d",
+          "#666666",
+          "#999999",
+          "#b3b3b3",
+          "#cccccc",
+          "#e6e6e6"
+        ]
+      },
+      "wedge-50": {
+        "role": "neutral",
+        "displayName": "Wedge 50",
+        "canonical": "#808080",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#4d4d4d",
+          "#666666",
+          "#999999",
+          "#b3b3b3",
+          "#cccccc",
+          "#e6e6e6"
+        ]
+      },
+      "wedge-60": {
+        "role": "neutral",
+        "displayName": "Wedge 60",
+        "canonical": "#999999",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#4d4d4d",
+          "#666666",
+          "#999999",
+          "#b3b3b3",
+          "#cccccc",
+          "#e6e6e6"
+        ]
+      },
+      "wedge-70": {
+        "role": "neutral",
+        "displayName": "Wedge 70",
+        "canonical": "#b3b3b3",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#4d4d4d",
+          "#666666",
+          "#999999",
+          "#b3b3b3",
+          "#cccccc",
+          "#e6e6e6"
+        ]
+      },
+      "wedge-80": {
+        "role": "neutral",
+        "displayName": "Wedge 80",
+        "canonical": "#cccccc",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#4d4d4d",
+          "#666666",
+          "#999999",
+          "#b3b3b3",
+          "#cccccc",
+          "#e6e6e6"
+        ]
+      },
+      "wedge-90": {
+        "role": "neutral",
+        "displayName": "Wedge 90",
+        "canonical": "#e6e6e6",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#4d4d4d",
+          "#666666",
+          "#999999",
+          "#b3b3b3",
+          "#cccccc",
+          "#e6e6e6"
+        ]
+      },
+      "wedge-100": {
+        "role": "neutral",
+        "displayName": "Wedge 100",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#4d4d4d",
+          "#666666",
+          "#999999",
+          "#b3b3b3",
+          "#cccccc",
+          "#e6e6e6"
+        ]
+      },
+      "dock-0": {
+        "role": "tertiary",
+        "displayName": "Dock 0 (product panel only)",
+        "canonical": "#0a0a0b",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252526",
+          "#424243",
+          "#616162",
+          "#828283",
+          "#a5a5a6",
+          "#c9c9ca",
+          "#eeeeef"
+        ]
+      },
+      "dock-1": {
+        "role": "tertiary",
+        "displayName": "Dock 1 (product panel only)",
+        "canonical": "#111113",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252527",
+          "#424244",
+          "#616163",
+          "#828285",
+          "#a5a5a7",
+          "#c9c9cb",
+          "#eeeeef"
+        ]
+      },
+      "dock-2": {
+        "role": "tertiary",
+        "displayName": "Dock 2 (product panel only)",
+        "canonical": "#17181b",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#242527",
+          "#414245",
+          "#606165",
+          "#818286",
+          "#a4a5a8",
+          "#c8c9cb",
+          "#eeeeef"
+        ]
+      },
+      "dock-3": {
+        "role": "tertiary",
+        "displayName": "Dock 3 (product panel only)",
+        "canonical": "#1f2024",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#242528",
+          "#414246",
+          "#606166",
+          "#818287",
+          "#a4a5a9",
+          "#c8c9cc",
+          "#eeeeef"
+        ]
+      },
+      "dock-border": {
+        "role": "tertiary",
+        "displayName": "Dock border (product panel only)",
+        "canonical": "#2a2c31",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#232529",
+          "#404247",
+          "#5f6167",
+          "#808288",
+          "#a3a5aa",
+          "#c7c9cd",
+          "#eeeef0"
+        ]
+      },
+      "dock-text": {
+        "role": "tertiary",
+        "displayName": "Dock text (product panel only)",
+        "canonical": "#e7e8ea",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242526",
+          "#414243",
+          "#606163",
+          "#818284",
+          "#a4a5a6",
+          "#c8c9ca",
+          "#eeeeef"
+        ]
+      },
+      "dock-dim": {
+        "role": "tertiary",
+        "displayName": "Dock dim (product panel only)",
+        "canonical": "#9b9da4",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#242529",
+          "#404247",
+          "#5f6167",
+          "#808289",
+          "#a3a5ab",
+          "#c8c9cd",
+          "#eeeef0"
+        ]
+      },
+      "dock-accent": {
+        "role": "tertiary",
+        "displayName": "Dock accent (product panel only)",
+        "canonical": "#6ee7b7",
+        "tonalRamp": [
+          "#000f08",
+          "#022d1e",
+          "#034f37",
+          "#0b7353",
+          "#0c996f",
+          "#5abb94",
+          "#9ad9bd",
+          "#dff5ea"
+        ]
+      },
+      "dock-danger": {
+        "role": "tertiary",
+        "displayName": "Dock danger (product panel only)",
+        "canonical": "#f87171",
+        "tonalRamp": [
+          "#1e0002",
+          "#4c020b",
+          "#7f0219",
+          "#ac2933",
+          "#d15255",
+          "#ef7f7d",
+          "#fdb3af",
+          "#fee9e7"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Ink",
+        "canonical": "#050505",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#4d4d4d",
+          "#666666",
+          "#999999",
+          "#b3b3b3",
+          "#cccccc",
+          "#e6e6e6"
+        ]
+      },
+      "paper": {
+        "role": "primary",
+        "displayName": "Paper",
+        "canonical": "#f4f4f1",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#4d4d4d",
+          "#666666",
+          "#999999",
+          "#b3b3b3",
+          "#cccccc",
+          "#e6e6e6"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The hero statement, one per page, ink with one phrase in patch 1, three hand-broken lines; word-spacing 0.1em. Up to 10.4vw below 1024px."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The statement on a full-width colour field; word-spacing 0.1em."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings on plates and the DevTools section; word-spacing 0.08em, balanced wrap."
+      },
+      "action": {
+        "displayName": "Action",
+        "purpose": "The name on an action cell; toggle names and patch numerals share the weight."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "The reading instruction under a title, max 36ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Captions and paragraphs, 38 to 52ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Condensed caps annotations: the chart line in the header, wedge steps, action footers, captions, footer."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Uppercase text on things you press; nav links use weight 700."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Literal machine text on the page: commands, keys, inline code."
+      },
+      "dock-data": {
+        "displayName": "Dock data",
+        "purpose": "All text inside the product panel replica."
+      }
+    },
+    "shadows": [
+      {
+        "name": "ring-hover",
+        "value": "inset 0 0 0 3px var(--on)",
+        "purpose": "Hover ring on patches and wedge steps (currentColor on the wedge). A drawn border, not elevation."
+      },
+      {
+        "name": "switch-on",
+        "value": "inset 0 0 0 4px var(--ink), inset 0 0 0 11px var(--paper)",
+        "purpose": "Filled state of the 22px grid switch."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The only easing; every transition uses it."
+      },
+      {
+        "name": "control",
+        "value": "0.2s",
+        "purpose": "Background and text colour change on controls (hover and pressed); dock pane title and leader opacity."
+      },
+      {
+        "name": "specimen",
+        "value": "0.45s",
+        "purpose": "Specimen blocks changing colour when a choice is made."
+      },
+      {
+        "name": "dock-collapse",
+        "value": "0.42s",
+        "purpose": "Dock transform between open and bar-only; toggle chevron rotation."
+      },
+      {
+        "name": "press",
+        "value": "translateY(1px)",
+        "purpose": "Active state on action cells, choice buttons, grid picks."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "All transition and animation durations under prefers-reduced-motion; smooth scroll off."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "1023px"
+      },
+      {
+        "name": "phone",
+        "value": "639px"
+      }
+    ],
+    "focus": [
+      {
+        "name": "page",
+        "value": "3px solid var(--ink); outline-offset: 3px",
+        "purpose": "Default focus ring; currentColor inside colour fields."
+      },
+      {
+        "name": "dock",
+        "value": "2px solid #6ee7b7; outline-offset: 2px",
+        "purpose": "Focus ring inside the dock."
+      }
+    ],
+    "layout": [
+      {
+        "name": "dock-open-h",
+        "value": "clamp(216px, 46svh - 120px, 300px)"
+      },
+      {
+        "name": "dock-bar-h",
+        "value": "40px"
+      },
+      {
+        "name": "region-h",
+        "value": "calc(100svh - var(--dock-open-h))"
+      },
+      {
+        "name": "columns",
+        "value": "8 / 6 below 1024px / 4 below 640px (chart grid)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Action Cell",
+      "kind": "button",
+      "refersTo": "action-cell",
+      "description": "The primary action as a patch-sized cell: ink ground, paper text; on the paper ground it hovers to patch 1 with patch 1's on-colour.",
+      "html": "<a class=\"ds-action\" href=\"#\"><span class=\"ds-action-name\">Add to Chrome</span><span class=\"ds-action-foot\"><span class=\"ds-label\">Free. MIT. No account.</span><svg class=\"ds-arrow\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 19 19 5M8 5h11v11\"></path></svg></span></a>",
+      "css": ".ds-action { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; width: 340px; min-height: 150px; padding: 18px 20px; background: var(--ink, #050505); color: var(--paper, #f4f4f1); text-decoration: none; font-family: var(--font, 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif); transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1); } .ds-action:hover { background: var(--p1, #e2401c); color: var(--on-p1, #000000); } .ds-action:active { transform: translateY(1px); } .ds-action:focus-visible { outline: 3px solid var(--ink, #050505); outline-offset: 3px; } .ds-action-name { font-size: 2.5rem; font-weight: 900; letter-spacing: -0.02em; word-spacing: 0.06em; line-height: 1; } .ds-action-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; font-size: 2.25rem; } .ds-label { font-size: 0.8125rem; font-weight: 700; font-stretch: 75%; letter-spacing: 0.07em; line-height: 1.2; text-transform: uppercase; font-variant-numeric: tabular-nums; } .ds-arrow { flex: none; width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: square; }"
+    },
+    {
+      "name": "Action Cell on a Colour Field",
+      "kind": "button",
+      "refersTo": "action-cell-on-field",
+      "description": "On a patch-coloured field the action inverts the field: on-colour ground, patch-colour text; hovers to paper with ink text.",
+      "html": "<div class=\"ds-field\"><a class=\"ds-action-f\" href=\"#\"><span class=\"ds-action-f-name\">Add to Chrome</span><span class=\"ds-label-f\">Free. Open source. No tracking. No account.</span></a></div>",
+      "css": ".ds-field { padding: 24px; background: var(--p3, #f2c300); } .ds-action-f { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-height: 150px; padding: 18px 20px; background: var(--on-p3, #000000); color: var(--p3, #f2c300); text-decoration: none; font-family: var(--font, 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif); transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1); } .ds-action-f:hover { background: var(--paper, #f4f4f1); color: var(--ink, #050505); } .ds-action-f:focus-visible { outline: 3px solid var(--on-p3, #000000); outline-offset: 3px; } .ds-action-f-name { font-size: 3rem; font-weight: 900; letter-spacing: -0.02em; word-spacing: 0.06em; line-height: 1; } .ds-label-f { font-size: 0.8125rem; font-weight: 700; font-stretch: 75%; letter-spacing: 0.07em; line-height: 1.2; text-transform: uppercase; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Patch",
+      "kind": "custom",
+      "refersTo": "patch",
+      "description": "A numbered pigment cell that prints only its number; text takes the patch's on-colour, hover draws an inset ring.",
+      "html": "<div class=\"ds-patches\"><div class=\"ds-patch\" style=\"--c:var(--p1,#e2401c);--on:var(--on-p1,#000000)\"><span class=\"ds-patch-n\">1</span></div><div class=\"ds-patch\" style=\"--c:var(--p8,#2a48c9);--on:var(--on-p8,#ffffff)\"><span class=\"ds-patch-n\">8</span></div></div>",
+      "css": ".ds-patches { display: grid; grid-template-columns: repeat(2, 170px); gap: 10px; font-family: var(--font, 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif); } .ds-patch { min-height: 150px; padding: 12px 14px; background: var(--c); color: var(--on); cursor: pointer; } .ds-patch:hover { box-shadow: inset 0 0 0 3px var(--on); } .ds-patch-n { display: block; font-size: 1.875rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Grey Wedge",
+      "kind": "custom",
+      "description": "Eleven steps from 0 to 100, each labelled with its value.",
+      "html": "<div class=\"ds-wedge\"><span style=\"background:var(--w0,#000000);color:#ffffff\">0</span><span style=\"background:var(--w10,#1a1a1a);color:#ffffff\">10</span><span style=\"background:var(--w20,#333333);color:#ffffff\">20</span><span style=\"background:var(--w30,#4d4d4d);color:#ffffff\">30</span><span style=\"background:var(--w40,#666666);color:#ffffff\">40</span><span style=\"background:var(--w50,#808080);color:#000000\">50</span><span style=\"background:var(--w60,#999999);color:#000000\">60</span><span style=\"background:var(--w70,#b3b3b3);color:#000000\">70</span><span style=\"background:var(--w80,#cccccc);color:#000000\">80</span><span style=\"background:var(--w90,#e6e6e6);color:#000000\">90</span><span style=\"background:var(--w100,#ffffff);color:#000000\">100</span></div>",
+      "css": ".ds-wedge { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); border: 2px solid var(--ink, #050505); font-family: var(--font, 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif); } .ds-wedge span { min-height: 36px; padding: 10px 10px 0; font-size: 0.8125rem; font-weight: 700; font-stretch: 75%; letter-spacing: 0.07em; line-height: 1.2; text-transform: uppercase; font-variant-numeric: tabular-nums; font-weight: 800; } .ds-wedge span:hover { box-shadow: inset 0 0 0 3px currentColor; }"
+    },
+    {
+      "name": "Choice Button",
+      "kind": "button",
+      "refersTo": "choice-button",
+      "description": "A 2px ink outline toggle; a second inset ink rule on hover, ink when pressed.",
+      "html": "<div class=\"ds-choice\"><button type=\"button\" aria-pressed=\"true\">Flat</button><button type=\"button\" aria-pressed=\"false\">Crushed</button><button type=\"button\" aria-pressed=\"false\">Full range</button></div>",
+      "css": ".ds-choice { display: flex; flex-wrap: wrap; gap: 10px; } .ds-choice button { appearance: none; min-height: 44px; padding: 10px 16px; border: 2px solid var(--ink, #050505); border-radius: 0; background: transparent; color: var(--ink, #050505); font-family: var(--font, 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif); font-size: 0.875rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1); } .ds-choice button:hover { box-shadow: inset 0 0 0 2px var(--ink, #050505); } .ds-choice button[aria-pressed='true'] { background: var(--ink, #050505); color: var(--paper, #f4f4f1); } .ds-choice button:active { transform: translateY(1px); } .ds-choice button:focus-visible { outline: 3px solid var(--ink, #050505); outline-offset: 3px; }"
+    },
+    {
+      "name": "Grid Pick",
+      "kind": "custom",
+      "refersTo": "grid-pick",
+      "description": "A full-width toggle row with a square switch, a heavy name, and a body line.",
+      "html": "<div class=\"ds-picks\"><button type=\"button\" class=\"ds-pick\" aria-pressed=\"true\"><span class=\"ds-pick-box\"></span><b>Thirds</b><span>Two lines each way. Weight goes on the crossings.</span></button><button type=\"button\" class=\"ds-pick\" aria-pressed=\"false\"><span class=\"ds-pick-box\"></span><b>Golden</b><span>The same idea at 38.2 and 61.8 percent.</span></button></div>",
+      "css": ".ds-picks { display: grid; gap: 10px; } .ds-pick { appearance: none; display: grid; grid-template-columns: auto minmax(0, 12.5rem) minmax(0, 1fr); gap: 6px 22px; align-items: center; width: 100%; min-height: 72px; padding: 18px 20px; border: 2px solid var(--ink, #050505); border-radius: 0; background: transparent; color: var(--ink, #050505); font-family: var(--font, 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif); font-size: 1.0625rem; font-weight: 500; line-height: 1.3; text-align: left; cursor: pointer; transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1); } .ds-pick:hover { box-shadow: inset 0 0 0 2px var(--ink, #050505); } .ds-pick[aria-pressed='true'] { background: var(--ink, #050505); color: var(--paper, #f4f4f1); } .ds-pick:focus-visible { outline: 3px solid var(--ink, #050505); outline-offset: 3px; } .ds-pick b { font-size: 2.125rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1; } .ds-pick-box { width: 22px; height: 22px; border: 2px solid currentColor; transition: box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1); } .ds-pick[aria-pressed='true'] .ds-pick-box { box-shadow: inset 0 0 0 4px var(--ink, #050505), inset 0 0 0 11px var(--paper, #f4f4f1); }"
+    },
+    {
+      "name": "Header Strip",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Wordmark, chart legend label, uppercase links with a 2px hover underline, registration mark; closed by a 2px rule.",
+      "html": "<header class=\"ds-head\"><a class=\"ds-wordmark\" href=\"#\">Scopes</a><nav class=\"ds-nav\"><a href=\"#\">The scopes</a><a href=\"#\">Install</a></nav><svg class=\"ds-regmark\" viewBox=\"0 0 26 26\" aria-hidden=\"true\"><circle cx=\"13\" cy=\"13\" r=\"8\"></circle><path d=\"M13 0v26M0 13h26\"></path></svg></header>",
+      "css": ".ds-head { display: flex; align-items: center; gap: 20px; min-height: 54px; padding: 0 12px; border-bottom: 2px solid var(--ink, #050505); background: var(--paper, #f4f4f1); color: var(--ink, #050505); font-family: var(--font, 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif); } .ds-head a { color: inherit; text-decoration: none; } .ds-wordmark { font-size: 1.5rem; font-weight: 900; font-stretch: 112%; letter-spacing: 0.01em; line-height: 1; text-transform: uppercase; } .ds-head-sub { margin: 0; font-size: 0.8125rem; font-weight: 700; font-stretch: 75%; letter-spacing: 0.07em; line-height: 1.2; text-transform: uppercase; font-variant-numeric: tabular-nums; } .ds-nav { display: flex; gap: 32px; margin-left: auto; } .ds-nav a { padding: 8px 0 6px; border-bottom: 2px solid transparent; font-size: 0.875rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; } .ds-nav a:hover { border-bottom-color: var(--ink, #050505); } .ds-nav a:focus-visible { outline: 3px solid var(--ink, #050505); outline-offset: 3px; } .ds-regmark { flex: none; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; }"
+    },
+    {
+      "name": "Command Strip",
+      "kind": "input",
+      "refersTo": "command-strip",
+      "description": "A one-line shell command on a colour field with a Copy button; inverts the field's colours.",
+      "html": "<div class=\"ds-cmd-field\"><div class=\"ds-cmd\"><code>curl -fsSL https://example.com/install.sh | bash</code><button type=\"button\">Copy</button></div></div>",
+      "css": ".ds-cmd-field { padding: 24px; background: var(--p3, #f2c300); } .ds-cmd { display: flex; align-items: stretch; background: var(--on-p3, #000000); color: var(--p3, #f2c300); } .ds-cmd code { flex: 1; min-width: 0; padding: 14px 16px; overflow-x: auto; font-family: var(--mono, ui-monospace, 'SF Mono', Menlo, Consolas, monospace); font-size: 0.8125rem; line-height: 1.5; white-space: nowrap; } .ds-cmd button { appearance: none; flex: none; min-width: 76px; padding: 0 16px; border: 0; border-left: 2px solid var(--p3, #f2c300); border-radius: 0; background: none; color: inherit; font-family: var(--font, 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; } .ds-cmd button:hover { background: var(--p3, #f2c300); color: var(--on-p3, #000000); } .ds-cmd button:focus-visible { outline: 3px solid currentColor; outline-offset: -5px; }"
+    },
+    {
+      "name": "Numbered Steps",
+      "kind": "custom",
+      "description": "Rows between 2px ink rules with heavy tabular numerals, on the paper ground.",
+      "html": "<ol class=\"ds-steps\"><li><b>1</b><span>Open DevTools and pick the Scopes panel.</span></li><li><b>2</b><span>Press <kbd>Alt</kbd> <kbd>S</kbd> to allow capture on that tab.</span></li><li><b>3</b><span>Press Start capture.</span></li></ol>",
+      "css": ".ds-steps { margin: 0; padding: 0 16px; border-top: 2px solid var(--ink, #050505); list-style: none; background: var(--paper, #f4f4f1); color: var(--ink, #050505); font-family: var(--font, 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif); font-size: 1.0625rem; } .ds-steps li { display: grid; grid-template-columns: 1.6ch minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 12px 0 13px; border-bottom: 2px solid var(--ink, #050505); font-weight: 600; line-height: 1.35; } .ds-steps b { font-size: 1.5rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; } .ds-steps kbd { padding: 1px 6px 2px; border: 2px solid var(--ink, #050505); font-family: var(--mono, ui-monospace, 'SF Mono', Menlo, Consolas, monospace); font-size: 0.8125em; font-weight: 600; }"
+    },
+    {
+      "name": "Dock Bar (product replica)",
+      "kind": "custom",
+      "refersTo": "dock-button",
+      "description": "The product panel's bar in the product's own colours. Dock-only; not a model for page controls.",
+      "html": "<div class=\"ds-dock-bar\"><span class=\"ds-dock-brand\"><span class=\"ds-dock-mark\"></span>scopes</span><button type=\"button\" class=\"ds-dock-btn\">Start capture</button><span class=\"ds-dock-chip\">idle</span><span class=\"ds-dock-chip ds-dock-chip-demo\">demo</span></div>",
+      "css": ".ds-dock-bar { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 14px; border-top: 1px solid #2a2c31; border-bottom: 1px solid #2a2c31; background: #111113; color: #e7e8ea; font-family: var(--mono, ui-monospace, 'SF Mono', Menlo, Consolas, monospace); font-size: 11px; line-height: 1.4; white-space: nowrap; } .ds-dock-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: 0.04em; } .ds-dock-mark { width: 7px; height: 7px; border-radius: 50%; background: #9b9da4; } .ds-dock-btn { appearance: none; min-height: 26px; padding: 4px 12px; border: 1px solid rgb(110 231 183 / 0.3); border-radius: 2px; background: #1f2024; color: #6ee7b7; font: inherit; letter-spacing: 0.02em; cursor: pointer; } .ds-dock-btn:hover { border-color: rgb(110 231 183 / 0.6); } .ds-dock-btn:focus-visible { outline: 2px solid #6ee7b7; outline-offset: 2px; } .ds-dock-chip { padding: 2px 7px; border-radius: 2px; background: #17181b; color: #9b9da4; letter-spacing: 0.04em; text-transform: uppercase; } .ds-dock-chip-demo { background: #e7e8ea; color: #0a0a0b; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Test Target",
+    "overview": "The page is a printed calibration target: a known image on white chart paper, with twelve numbered pigment patches, an eleven-step grey wedge, registration marks, and 2px ink rules. The Scopes panel is docked under it and reads it live, so every colour on the page is also a reading on an instrument. Nothing is decorative; a colour is on the page because the scopes can plot it.\n\nEverything is flat, square, and edge to edge. Cells sit on an eight-column grid separated by a narrow gap of bare paper, like the gutters of a colour chart. Type is one heavy grotesque: black-weight statements in ink, and condensed caps for the few annotations a printed target carries (the chart line, wedge steps, captions). A patch prints its number and nothing else.\n\nThe one dark surface is the dock, a replica of the product's own DevTools panel in the product's own colours. It is a specimen of the product, not part of the page's visual language, and its palette, radii, and monospace type stay inside it.",
+    "keyCharacteristics": [
+      "Paper ground and ink type; the paper is the chart, not a card laid on something else.",
+      "Twelve numbered patches are the page's only colours; grey lives in the eleven-step wedge and inside specimens. Patches are editable at runtime.",
+      "Two patches appear at page scale as full-bleed colour fields.",
+      "Square corners, 2px ink rules, no elevation, no gradients, no textures.",
+      "Archivo Variable only: weight 900 for statements, 75% width caps for labels.",
+      "Cells fill their grid tracks; the ground shows only as margin and gap.",
+      "The scopes are what moves; the page changes colour, it does not animate."
+    ],
+    "rules": [
+      {
+        "name": "The Patch Palette Rule",
+        "body": "Outside the dock, every colour is a numbered patch, a wedge step, ink, or paper. A new hue is added as a patch, with a number, or not at all.",
+        "section": "colors"
+      },
+      {
+        "name": "The On-Colour Rule",
+        "body": "Patches are editable at runtime, so anything set on patch N takes its text colour from `--on-pN` (pure black or white, picked by luminance, never under 4.58:1). Never hard-code ink or paper on a patch.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paper Ground Rule",
+        "body": "The ground is `paper` on every section that is not a colour field. Grey is something the page measures, not something it stands on: it appears in the wedge and inside specimens, never as a section, cell, or hover fill.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dock Border Rule",
+        "body": "Dock colours never leave the dock. Page colours enter it only as data (numbered leader marks, grid colours, the highlighted leader label) and for the one install link in its bar, which is paper with ink text.",
+        "section": "colors"
+      },
+      {
+        "name": "The Word-Space Rule",
+        "body": "At weight 900 with negative tracking the space glyph closes up and words fuse. Any heading tracked at -0.02em or tighter gets word-spacing back (0.06em to 0.1em).",
+        "section": "typography"
+      },
+      {
+        "name": "The Leading Floor Rule",
+        "body": "Multi-line 900 statements with descenders are set no tighter than 0.98 on the ground; tighter than that and one line's descenders touch the next line's ascenders. 0.92 is used only for the headline on a colour field.",
+        "section": "typography"
+      },
+      {
+        "name": "The Two Caps Rule",
+        "body": "Uppercase is for annotations and controls only: condensed (75% width) when it labels a thing, normal width when it is a thing you press. Statements and section headings are sentence case.",
+        "section": "typography"
+      },
+      {
+        "name": "The Printed Surface Rule",
+        "body": "Nothing casts a shadow or sits above anything else. Inset rings are ink on the surface, not elevation. The dock is fixed to the viewport edge with a 1px hairline, not floated.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Ruled Edge Rule",
+        "body": "A paper-coloured thing on the paper ground gets its edge from a 2px ink rule, never from a tint or a fill: the copy cell, the light vectorscope specimen, the screenshot frame.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do keep the ground `paper` and build with cells that fill grid tracks, separated by `gap`.",
+      "Do give a paper-coloured cell, specimen, or image its edge with a 2px ink rule.",
+      "Do take text colour on any patch from its `--on-pN` variable, because the patch may be recoloured by the visitor.",
+      "Do refer to colours by patch number, print only the number on a patch, and give anything the scopes should label a letter or number.",
+      "Do set headings at weight 900 with negative tracking and restore word-spacing.",
+      "Do use condensed caps labels for annotations on things (the chart line, steps, captions), with tabular figures.",
+      "Do draw every line at 2px ink and keep corners square outside the dock.",
+      "Do show pressed state by swapping ink and paper, over 0.2s with `cubic-bezier(0.16, 1, 0.3, 1)`, and honour reduced motion.",
+      "Do keep monospace for literal machine text (commands, keys, code) and for the dock."
+    ],
+    "donts": [
+      "Don't introduce a colour that is not a patch, a wedge step, ink, or paper. Product screenshots and the icon are the only exceptions, because they are pictures of the product.",
+      "Don't put grey under page content. No grey ground, no grey section, no grey cell; grey is in the wedge and the specimens.",
+      "Don't print colour names or measured values on patches.",
+      "Don't use drop shadows, gradients, blurs, or textures. Inset rings as drawn borders are fine.",
+      "Don't round corners outside the dock. The registration mark is the page's only circle.",
+      "Don't make dark page sections or dark chrome. Ink appears as a cell, a specimen, or a pressed state; the dock is the only dark surface.",
+      "Don't borrow the dock's mint accent, hairlines, radii, or 11px mono for page elements.",
+      "Don't animate layout, entrances, or scroll effects. Motion on the page is colour transitions, the dock's collapse, and the scopes redrawing."
+    ]
+  }
+}

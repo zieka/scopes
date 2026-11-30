@@ -1,0 +1,21 @@
+---
+import { CWS } from '../../demo/links';
+
+interface Props {
+  class: string;
+  id?: string;
+  meta: string;
+}
+
+const { class: className, id, meta } = Astro.props;
+---
+
+<a class={className} id={id} href={CWS} target="_blank" rel="noopener">
+  <span class="action-name">Add to Chrome</span>
+  <span class="action-foot">
+    <span class="label">{meta}</span>
+    <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M5 19 19 5M8 5h11v11"></path>
+    </svg>
+  </span>
+</a>

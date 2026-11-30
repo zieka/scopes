@@ -1,0 +1,129 @@
+---
+import { GRIDS } from '../../demo/grids';
+import { CWS } from '../../demo/links';
+import { PATCHES } from '../../demo/patches';
+import { FRAME_WIDTH } from '../../demo/scene';
+
+const scopes = [
+  {
+    id: 'histogram',
+    title: 'color histogram',
+    modes: [
+      ['overlay', 'RGB'],
+      ['parade', 'Parade'],
+      ['luma', 'Luma'],
+    ],
+    ticks: ['0', '25', '50', '75', '100'],
+  },
+  {
+    id: 'waveform',
+    title: 'waveform',
+    modes: [
+      ['luma', 'Luma'],
+      ['parade', 'Parade'],
+      ['rgb', 'RGB'],
+    ],
+    ticks: ['L', 'C', 'R'],
+  },
+  { id: 'vectorscope', title: 'vectorscope', hint: 'BT.709' },
+];
+
+const tabs = [...scopes.map((s) => s.id), 'grids'];
+---
+
+<svg class="grid-overlay" id="grid-overlay" aria-hidden="true"></svg>
+
+<aside class="dock" id="dock" data-state="idle" data-tab="vectorscope" aria-label="Scopes panel, live demonstration">
+  <div class="dock-bar">
+    <span class="dock-brand"><span class="dock-mark" aria-hidden="true"></span>scopes</span>
+    <button type="button" class="dock-btn" id="dock-capture">Start capture</button>
+    <span class="dock-chip" id="dock-size" hidden></span>
+    <span class="dock-chip dock-chip-state" id="dock-state">idle</span>
+    <button type="button" class="dock-scale" id="dock-scale" aria-label="Scale: log. Applies to all scopes">
+      <span>scale</span><span class="dock-scale-value" id="dock-scale-value">log</span>
+    </button>
+    <span class="dock-chip dock-chip-demo">demo</span>
+    <p class="dock-note">The extension's scope code, reading a {FRAME_WIDTH}px render of the page above.</p>
+    <span class="dock-spacer"></span>
+    <a class="dock-install" href={CWS} target="_blank" rel="noopener">Add to Chrome</a>
+    <button type="button" class="dock-toggle" id="dock-toggle" aria-expanded="true" aria-controls="dock-body">
+      <span id="dock-toggle-text">Hide scopes</span>
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 6l5 5 5-5"></path></svg>
+    </button>
+  </div>
+
+  <div class="dock-body" id="dock-body">
+    <div class="dock-tabs" role="group" aria-label="Scope shown">
+      {
+        tabs.map((tab) => (
+          <button type="button" data-tab-for={tab} aria-pressed={tab === 'vectorscope' ? 'true' : 'false'}>
+            {tab}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="dock-panes">
+      {
+        scopes.map((scope) => (
+          <section class="pane" data-pane={scope.id} aria-label={scope.title}>
+            <header class="pane-head">
+              <span class="pane-title">{scope.title}</span>
+              {scope.hint && <span class="pane-hint">{scope.hint}</span>}
+              {scope.modes && (
+                <div class="seg" role="group" aria-label={`${scope.id} mode`} data-seg={scope.id}>
+                  {scope.modes.map(([mode, label], i) => (
+                    <button type="button" data-mode={mode} aria-pressed={i === 0 ? 'true' : 'false'}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </header>
+            <div class="pane-body">
+              <canvas id={`scope-${scope.id}`} role="img" aria-label={`${scope.id} of the page above`} />
+              <div class="lead-layer" data-layer={scope.id} aria-hidden="true" />
+              <span class="pane-empty">no signal</span>
+            </div>
+            {scope.ticks && (
+              <footer class="pane-foot" aria-hidden="true">
+                {scope.ticks.map((tick) => (
+                  <span>{tick}</span>
+                ))}
+              </footer>
+            )}
+          </section>
+        ))
+      }
+
+      <section class="pane" data-pane="grids" aria-label="grids">
+        <header class="pane-head">
+          <span class="pane-title">grids</span>
+          <button type="button" class="pane-clear" id="grid-clear" hidden>clear</button>
+        </header>
+        <ul class="grid-list">
+          {
+            GRIDS.map(({ kind }) => (
+              <li class="grid-row">
+                <button type="button" class="grid-name" data-grid={kind} aria-pressed="false">
+                  <span class="grid-dot" aria-hidden="true" />
+                  {kind}
+                </button>
+                {kind === 'columnar' && (
+                  <label class="grid-cols">
+                    <span class="sr-only">Columns</span>
+                    <input type="number" id="grid-columns" min="1" max="48" step="1" value="12" inputmode="numeric" />
+                  </label>
+                )}
+                <label class="grid-swatch">
+                  <span class="sr-only">{kind} grid color</span>
+                  <input type="color" value={PATCHES[0].hex} data-grid-color={kind} />
+                </label>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
+  </div>
+</aside>

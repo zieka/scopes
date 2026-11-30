@@ -1,19 +1,19 @@
 ---
+import RegMark from './RegMark.astro';
+import { GITHUB } from '../../demo/links';
+import { PATCHES } from '../../demo/patches';
+
 const year = new Date().getFullYear();
 ---
 
-<footer class="hairline-top mt-8 py-10 px-6">
-  <div class="mx-auto max-w-6xl flex flex-wrap justify-between items-center gap-4">
-    <p class="mono text-[10px] tracking-[0.15em] uppercase text-fg-mute">
-      scopes · © {year} · MIT
-    </p>
-    <a
-      href="https://github.com/zieka/scopes"
-      target="_blank"
-      rel="noopener"
-      class="mono text-[10px] tracking-[0.15em] uppercase text-fg-mute hover:text-fg transition-colors"
-    >
-      github.com/zieka/scopes
-    </a>
+<footer class="foot" data-scene>
+  <div class="foot-bar" aria-hidden="true">
+    {PATCHES.map((p) => <span style={`background:var(--p${p.n})`} />)}
+  </div>
+  <div class="foot-row">
+    <RegMark />
+    <p class="label">Scopes. MIT licensed. © {year}</p>
+    <a class="label" href={GITHUB} target="_blank" rel="noopener">{GITHUB.replace('https://', '')}</a>
+    <RegMark />
   </div>
 </footer>

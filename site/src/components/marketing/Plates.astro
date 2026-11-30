@@ -1,0 +1,138 @@
+---
+import { GRIDS } from '../../demo/grids';
+
+const letters = ['A', 'B', 'C', 'D', 'E'];
+
+const histogram = [
+  {
+    value: 'flat',
+    label: 'Flat',
+    caption: 'A to E crowd together between 30 and 70. Nothing in the specimen reaches either wall.',
+  },
+  {
+    value: 'crushed',
+    label: 'Crushed',
+    caption: 'A to E pile against the left wall. Nothing in the specimen is brighter than 40.',
+  },
+  {
+    value: 'full',
+    label: 'Full range',
+    caption: 'B sits on the left wall, C on the right, and the rest spread between.',
+  },
+];
+
+const waveOff = 'One bright plateau on the left: the headline block, A.';
+const waveOn = 'A second spike at the far right, E. Two places now ask to be read first.';
+
+const vectorOff = 'Two hues on the page, two points: blue 8 and cyan 7.';
+const vectorOn = 'Four more points: 1, 3, 4 and 10. Something on the page brought its own palette.';
+
+---
+
+<section class="plate plate-hist" id="histogram" data-scope="histogram" data-state="flat">
+  <div class="plate-in">
+    <div class="plate-text">
+      <h2>Histogram: how much of each tone</h2>
+      <p class="plate-rule">
+        Black on the left, white on the right. The taller the spike, the more pixels sit at that
+        tone. The spike at the right wall is this page's white ground; the low mass is the soft
+        edges of text, lifted by the log scale.
+      </p>
+      <div class="choice" role="group" aria-label="Specimen tones" data-spec="histogram">
+        {
+          histogram.map((s, i) => (
+            <button type="button" data-value={s.value} data-caption={s.caption} aria-pressed={i === 0 ? 'true' : 'false'}>
+              {s.label}
+            </button>
+          ))
+        }
+      </div>
+      <p class="plate-caption" data-spec-caption aria-live="polite">{histogram[0].caption}</p>
+    </div>
+
+    <div class="spec spec-hist" role="img" aria-label="Specimen: a mock page drawn in five gray tones, lettered A to E">
+      {letters.map((l) => <span class={`sp sp-${l.toLowerCase()}`} data-lead={l} data-lead-in="h">{l}</span>)}
+    </div>
+  </div>
+</section>
+
+<section class="plate plate-wave" id="waveform" data-scope="waveform" data-state="off">
+  <div class="plate-in">
+    <h2>Waveform: brightness, left to right</h2>
+    <div class="plate-text">
+      <p class="plate-rule">
+        Each column of the page becomes a column of the trace. Higher is brighter, and the eye
+        goes to bright first.
+      </p>
+      <div class="choice" data-spec="waveform">
+        <button type="button" aria-pressed="false" data-caption-on={waveOn} data-caption-off={waveOff}>
+          Add a stray highlight
+        </button>
+      </div>
+      <p class="plate-caption" data-spec-caption aria-live="polite">{waveOff}</p>
+    </div>
+
+    <div class="spec spec-wave" role="img" aria-label="Specimen: a dark mock page with a bright headline block on the left, lettered A to E">
+      {letters.map((l) => <span class={`sp sp-${l.toLowerCase()}`} data-lead={l} data-lead-in="w">{l}</span>)}
+    </div>
+  </div>
+</section>
+
+<section class="plate plate-vec" id="vectorscope" data-scope="vectorscope" data-state="off">
+  <div class="plate-in">
+    <div class="spec spec-vec" role="img" aria-label="Specimen: a mock page in blue and cyan, with an embed in four other colors when added">
+      <span class="sp sp-nav"></span>
+      <span class="sp sp-hero" data-lead="8" data-lead-in="v">8</span>
+      <span class="sp sp-button" data-lead="7" data-lead-in="v">7</span>
+      <span class="sp sp-line sp-line-1"></span>
+      <span class="sp sp-line sp-line-2"></span>
+      <span class="sp sp-line sp-line-3"></span>
+      <span class="sp-embed">
+        <span class="sp" style="--c:var(--p1);--on:var(--on-p1)" data-lead="1" data-lead-in="v">1</span>
+        <span class="sp" style="--c:var(--p3);--on:var(--on-p3)" data-lead="3" data-lead-in="v">3</span>
+        <span class="sp" style="--c:var(--p4);--on:var(--on-p4)" data-lead="4" data-lead-in="v">4</span>
+        <span class="sp" style="--c:var(--p10);--on:var(--on-p10)" data-lead="10" data-lead-in="v">10</span>
+      </span>
+    </div>
+
+    <div class="plate-text">
+      <h2>Vectorscope: hue is the angle, saturation the distance</h2>
+      <p class="plate-rule">
+        Gray sits at the center. A color moves out along its hue, further the more saturated it
+        is. The dashed line is where skin tones fall: on the chart, patches 11 and 12 sit on it.
+      </p>
+      <div class="choice" data-spec="vectorscope">
+        <button type="button" aria-pressed="false" data-caption-on={vectorOn} data-caption-off={vectorOff}>
+          Drop in an embed
+        </button>
+      </div>
+      <p class="plate-caption" data-spec-caption aria-live="polite">{vectorOff}</p>
+    </div>
+  </div>
+</section>
+
+<section class="plate plate-grids" id="grids" data-scope="grids">
+  <div class="plate-in">
+    <div class="plate-text">
+      <h2>Grids: composition, drawn over the live page</h2>
+      <p class="plate-rule">
+        Turn one on. It draws over this page the way the extension draws over your tab: one grid
+        at a time, in any color.
+      </p>
+    </div>
+
+    <ul class="grid-picks">
+      {
+        GRIDS.map((g) => (
+          <li>
+            <button type="button" class="grid-pick" data-grid={g.kind} aria-pressed="false">
+              <span class="grid-pick-box" aria-hidden="true" />
+              <b>{g.name}</b>
+              <span class="grid-pick-body">{g.body}</span>
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

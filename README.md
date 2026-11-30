@@ -85,7 +85,9 @@ bun run check      # svelte-check / typecheck
 
 The landing page lives in [`/site`](./site) as an independent Astro +
 Starlight workspace. It has its own dependencies and its own lockfile; the
-extension build is unaffected by anything that happens in there.
+extension build is unaffected by anything that happens in there. The page's
+live scopes import `src/lib/scopes` and `src/lib/grids` from the extension,
+so the demo always runs the shipped code.
 
 ```sh
 cd site
@@ -95,7 +97,7 @@ bun run build      # static output to site/dist
 ```
 
 Deployed automatically to GitHub Pages on push to `main` whenever any file
-under `site/**` changes. Live at
+under `site/**` or `src/lib/**` changes. Live at
 **https://zieka.github.io/scopes/**.
 
 Starlight is installed and dormant — drop markdown under
