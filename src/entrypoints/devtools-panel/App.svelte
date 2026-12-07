@@ -14,9 +14,14 @@
   } from '@/lib/scopes/histogram';
   import { drawWaveform, type WaveformMode } from '@/lib/scopes/waveform';
   import { drawVectorscope } from '@/lib/scopes/vectorscope';
-  import type { GridKind, PanelToContent } from '@/lib/messaging/protocol';
+  import { computeReadings, type FrameMeta } from '@/lib/scopes/readings';
+  import { copyText } from '@/lib/clipboard/copy-text';
+  import type { GridKind, PageInfo, PanelToContent } from '@/lib/messaging/protocol';
 
   type CaptureState = 'idle' | 'starting' | 'running' | 'error';
+
+  const PAGE_INFO_TIMEOUT_MS = 500;
+  const COPIED_LABEL_MS = 1500;
 
   let captureState = $state<CaptureState>('idle');
   let inspectedTabId = $state<number | null>(null);
@@ -34,6 +39,9 @@
   });
   let columnCount = $state(12);
   let gridError = $state<string | null>(null);
+  let copied = $state(false);
+  let manualJson = $state<string | null>(null);
+  let copiedTimer: ReturnType<typeof setTimeout> | undefined;
 
   let histogramCanvas: HTMLCanvasElement;
   let waveformCanvas: HTMLCanvasElement;
@@ -130,9 +138,17 @@
       });
       if (!streamId) throw new Error('getMediaStreamId returned empty');
 
-      session = await startTabCapture(streamId);
-      stopLoop = startAnalysisLoop(session.video, {
-        maxWidth: 480,
+      const capture = await startTabCapture(streamId);
+      session = capture;
+      // NOTE: fires when the stream ends on its own (tab crash), not on our own stop. Without it the panel
+      // stays "running" and Copy keeps returning the last frame.
+      capture.stream.getVideoTracks()[0]?.addEventListener('ended', () => {
+        if (session !== capture) return;
+        stopCapture();
+        captureState = 'error';
+        captureError = 'Capture ended: the tab stopped sending frames. Start capture again.';
+      });
+      stopLoop = startAnalysisLoop(capture.video, {
         onFirstFrame: (info) => {
           sourceSize = { width: info.sourceWidth, height: info.sourceHeight };
         },
@@ -162,6 +178,7 @@
     captureState = 'idle';
     captureError = null;
     sourceSize = null;
+    resetCopy();
     clearCanvas(histogramCanvas);
     clearCanvas(waveformCanvas);
     clearCanvas(vectorscopeCanvas);
@@ -182,9 +199,61 @@
     redrawFromLastFrame();
   }
 
-  async function sendToContent(message: PanelToContent) {
+  function resetCopy() {
+    clearTimeout(copiedTimer);
+    copied = false;
+    manualJson = null;
+  }
+
+  async function getPageInfo(): Promise<PageInfo | null> {
+    const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), PAGE_INFO_TIMEOUT_MS));
+    try {
+      const info = (await Promise.race([sendToContent({ type: 'page/info' }), timeout])) as
+        | Partial<PageInfo>
+        | null
+        | undefined;
+      // NOTE: a tab whose listener ignores this message answers with nothing.
+      return typeof info?.url === 'string' ? (info as PageInfo) : null;
+    } catch {
+      // No content script (chrome://, a tab older than the extension). Readings still copy.
+      return null;
+    }
+  }
+
+  async function copyReadings() {
+    const frame = lastFrame;
+    const capture = session;
+    if (!frame) return;
+    const page = await getPageInfo();
+    // Stop can land during either wait; a stopped or restarted capture must not copy or show copy state.
+    if (session !== capture) return;
+    const meta: FrameMeta = {
+      url: page?.url ?? null,
+      title: page?.title ?? null,
+      source: [frame.sourceWidth, frame.sourceHeight],
+      scroll: page?.scroll ?? null,
+      ageMs: Math.round(performance.now() - frame.capturedAt),
+    };
+    const json = JSON.stringify(computeReadings(frame.imageData, meta));
+    const wrote = await copyText(json);
+    if (session !== capture) return;
+    resetCopy();
+    if (wrote) {
+      copied = true;
+      copiedTimer = setTimeout(resetCopy, COPIED_LABEL_MS);
+    } else {
+      manualJson = json;
+    }
+  }
+
+  function selectAll(node: HTMLTextAreaElement) {
+    node.focus();
+    node.select();
+  }
+
+  async function sendToContent(message: PanelToContent): Promise<unknown> {
     if (inspectedTabId == null) throw new Error('no inspected tab');
-    await browser.tabs.sendMessage(inspectedTabId, message);
+    return browser.tabs.sendMessage(inspectedTabId, message);
   }
 
   async function applyActiveGrid() {
@@ -233,6 +302,15 @@
     <div class="toolbar-group">
       {#if captureState === 'running'}
         <button type="button" class="btn btn-stop" onclick={stopCapture}>Stop</button>
+        <button
+          type="button"
+          class="btn btn-copy"
+          title="Copy this frame's scope readings as JSON"
+          disabled={!sourceSize}
+          onclick={copyReadings}
+        >
+          <span aria-live="polite">{copied ? 'Copied' : 'Copy readings'}</span>
+        </button>
       {:else}
         <button
           type="button"
@@ -277,6 +355,23 @@
           Click <strong>Scopes</strong> in the toolbar (or press <kbd>Alt+S</kbd>), then retry.
         </span>
       {/if}
+    </div>
+  {/if}
+
+  {#if manualJson}
+    <div class="copy-fallback">
+      <span>Clipboard blocked. Select and copy:</span>
+      {#key manualJson}
+        <textarea
+          class="copy-fallback-json"
+          readonly
+          rows="2"
+          aria-label="Scope readings JSON"
+          value={manualJson}
+          use:selectAll
+        ></textarea>
+      {/key}
+      <button type="button" class="pill" onclick={resetCopy}>Dismiss</button>
     </div>
   {/if}
 
@@ -572,6 +667,35 @@
 
   .btn-stop:hover {
     border-color: rgba(248, 113, 113, 0.55);
+  }
+
+  /* Min width so the toolbar does not shift when the label flips to "Copied". */
+  .btn-copy {
+    min-width: 9.5em;
+  }
+
+  .copy-fallback {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .copy-fallback-json {
+    flex: 1;
+    min-width: 0;
+    resize: none;
+    padding: 4px 6px;
+    background: var(--surface-0);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--text-primary);
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 10px;
   }
 
   .error-banner {

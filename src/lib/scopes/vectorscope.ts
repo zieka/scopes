@@ -1,4 +1,5 @@
 import type { HistogramScale } from './histogram';
+import type { ScopeImage } from './image';
 
 export interface VectorscopeRenderOptions {
   scale?: HistogramScale;
@@ -7,10 +8,10 @@ export interface VectorscopeRenderOptions {
   showSkinLine?: boolean;
 }
 
-const DEFAULT_SIZE = 256;
+export const VECTORSCOPE_SIZE = 256;
 
 /** BT.709 RGB → Y/Cb/Cr (full range, Cb/Cr in roughly -128..+127). */
-function rgbToYcbcr(r: number, g: number, b: number): { cb: number; cr: number } {
+export function rgbToYcbcr(r: number, g: number, b: number): { cb: number; cr: number } {
   const y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   return {
     cb: (b - y) / 1.8556,
@@ -18,15 +19,16 @@ function rgbToYcbcr(r: number, g: number, b: number): { cb: number; cr: number }
   };
 }
 
-interface VectorscopeBins {
+/** CbCr density map: bins[py * size + px], Cb left to right, Cr bottom to top. */
+export interface VectorscopeBins {
   bins: Uint32Array;
   max: number;
   size: number;
 }
 
-function computeVectorscope(imageData: ImageData, size: number): VectorscopeBins {
+export function computeVectorscope(image: ScopeImage, size: number): VectorscopeBins {
   const bins = new Uint32Array(size * size);
-  const { data, width, height } = imageData;
+  const { data, width, height } = image;
   let max = 0;
 
   for (let y = 0; y < height; y++) {
@@ -70,15 +72,17 @@ function binsToImageData(
   return output;
 }
 
-interface Target {
-  label: string;
+export type TargetName = 'R' | 'Yl' | 'G' | 'Cy' | 'B' | 'Mg';
+
+export interface Target {
+  label: TargetName;
   cb: number;
   cr: number;
 }
 
-function computeTargets(saturation: number): Target[] {
+export function computeTargets(saturation: number): Target[] {
   const v = 255 * saturation;
-  const entries: Array<{ label: string; r: number; g: number; b: number }> = [
+  const entries: Array<{ label: TargetName; r: number; g: number; b: number }> = [
     { label: 'R', r: v, g: 0, b: 0 },
     { label: 'Yl', r: v, g: v, b: 0 },
     { label: 'G', r: 0, g: v, b: 0 },
@@ -233,7 +237,7 @@ export function drawVectorscope(
 
   drawChrome(ctx, plotX, plotY, plotSize, { showTargets, showRings, showSkinLine });
 
-  const v = computeVectorscope(imageData, DEFAULT_SIZE);
+  const v = computeVectorscope(imageData, VECTORSCOPE_SIZE);
   const img = binsToImageData(v, [180, 255, 200], scale);
   blitImageData(ctx, img, plotX, plotY, plotSize, plotSize);
 }

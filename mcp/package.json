@@ -1,0 +1,32 @@
+{
+  "name": "scopes-mcp",
+  "description": "MCP server that reads image files with Scopes: histogram, waveform, and vectorscope as compact JSON.",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "scopes-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "build": "bun build src/index.ts --target=node --packages external --outfile dist/index.js",
+    "check": "tsc --noEmit",
+    "test": "bun run build && vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.4.0",
+    "@types/node": "^22",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

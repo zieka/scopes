@@ -1,6 +1,6 @@
 import { mountOverlay } from '@/lib/overlay/mount';
 import { setActiveGrid, type GridRenderOptions } from '@/lib/grids/render';
-import type { GridKind, PanelToContent } from '@/lib/messaging/protocol';
+import type { GridKind, PageInfo, PanelToContent } from '@/lib/messaging/protocol';
 
 export default defineContentScript({
   matches: ['<all_urls>'],
@@ -20,6 +20,15 @@ export default defineContentScript({
         activeOptions = { color: message.color, columns: message.columns };
         setActiveGrid(overlay.gridLayer, activeKind, activeOptions);
         sendResponse({ ok: true });
+        return false;
+      }
+      if (message.type === 'page/info') {
+        const info: PageInfo = {
+          url: location.href,
+          title: document.title,
+          scroll: [Math.round(window.scrollX), Math.round(window.scrollY)],
+        };
+        sendResponse(info);
         return false;
       }
       return false;

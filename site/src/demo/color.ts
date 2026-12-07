@@ -25,13 +25,3 @@ function relativeLuminance([r, g, b]: RGB): number {
 export function onColor(rgb: RGB): '#000000' | '#ffffff' {
   return relativeLuminance(rgb) > 0.179 ? '#000000' : '#ffffff';
 }
-
-// WARNING: must match the BT.709 math in @ext/scopes, or leader labels miss the traces.
-export function luma709([r, g, b]: RGB): number {
-  return (0.2126 * r + 0.7152 * g + 0.0722 * b) | 0;
-}
-
-export function cbcr709([r, g, b]: RGB): { cb: number; cr: number } {
-  const y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return { cb: (b - y) / 1.8556, cr: (r - y) / 1.5748 };
-}
