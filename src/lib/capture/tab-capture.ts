@@ -1,3 +1,5 @@
+import { analysisSize } from '../scopes/image';
+
 export interface CaptureSession {
   stream: MediaStream;
   video: HTMLVideoElement;
@@ -75,11 +77,11 @@ export interface FrameInfo {
   height: number;
   sourceWidth: number;
   sourceHeight: number;
+  /** performance.now() when the frame was read. */
+  capturedAt: number;
 }
 
 export interface AnalysisLoopOptions {
-  /** Max width to downsample frames to before analysis. Defaults to 480. */
-  maxWidth?: number;
   /** Called once when the first frame is processed. */
   onFirstFrame?: (info: FrameInfo) => void;
   /** Called on every processed frame. */
@@ -95,7 +97,6 @@ export function startAnalysisLoop(
   video: HTMLVideoElement,
   options: AnalysisLoopOptions,
 ): () => void {
-  const maxWidth = options.maxWidth ?? 480;
   const offscreen = document.createElement('canvas');
   const ctx = offscreen.getContext('2d', { willReadFrequently: true });
   if (!ctx) throw new Error('2d context unavailable');
@@ -108,9 +109,7 @@ export function startAnalysisLoop(
     const sw = video.videoWidth;
     const sh = video.videoHeight;
     if (sw > 0 && sh > 0) {
-      const scale = Math.min(1, maxWidth / sw);
-      const w = Math.max(1, Math.round(sw * scale));
-      const h = Math.max(1, Math.round(sh * scale));
+      const [w, h] = analysisSize(sw, sh);
       if (offscreen.width !== w || offscreen.height !== h) {
         offscreen.width = w;
         offscreen.height = h;
@@ -123,6 +122,7 @@ export function startAnalysisLoop(
         height: h,
         sourceWidth: sw,
         sourceHeight: sh,
+        capturedAt: performance.now(),
       };
       if (!announced) {
         announced = true;

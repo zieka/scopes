@@ -29,6 +29,39 @@ Scopes *inform* judgment — they don't verdict.
 - **Vectorscope** — hue and saturation as a color wheel
 - **Composition Grids** — rule of thirds, safe areas, golden ratio
 
+## Readings for an AI agent
+
+While capturing, **Copy readings** in the Scopes panel copies the current frame's
+scopes as compact JSON (under 2 KB): tonal percentiles, waveform bands, and
+vectorscope hue peaks. Paste it to an AI agent to talk through the frame. Readings
+describe the frame; they don't grade it.
+
+### From an image file, no browser
+
+`mcp/` is an MCP (Model Context Protocol) server with one tool,
+`scopes_analyze_image`. It reads a PNG, JPEG, WebP, AVIF, GIF, or TIFF and returns
+the same readings. Use it on screenshots an agent takes itself. There is no CLI: a
+CI job needs an MCP client to call the tool.
+
+```sh
+cd mcp
+bun install
+bun run build      # writes mcp/dist/index.js
+```
+
+Register it with your agent. For Claude Code:
+
+```sh
+claude mcp add scopes -- node /absolute/path/to/scopes/mcp/dist/index.js
+```
+
+Needs Node 20.9 or newer. A file is converted to sRGB and downsampled to at most
+480 px wide; transparent areas are read as white. An animated file is read at
+its first frame. SVG is refused.
+
+Known limit: a 16-bit file with an embedded color profile reads saturated colors a
+few levels off (pure red reads about 254, 6, 3). 8-bit files read exactly.
+
 ## Install
 
 ### From the Chrome Web Store
@@ -79,7 +112,10 @@ bun run dev        # WXT dev server, auto-reloads the extension
 bun run build      # production build to .output/chrome-mv3
 bun run zip        # zipped artifact for CWS upload (to .output/*-chrome.zip)
 bun run check      # svelte-check / typecheck
+bun run test       # unit tests
 ```
+
+The MCP server in [`/mcp`](./mcp) is its own package: `cd mcp`, then `bun run test` and `bun run check`.
 
 ## Product site
 

@@ -1,3 +1,5 @@
+import { luma709, type ScopeImage } from './image';
+
 export interface HistogramData {
   r: Uint32Array;
   g: Uint32Array;
@@ -6,12 +8,12 @@ export interface HistogramData {
   max: number;
 }
 
-export function computeHistogram(imageData: ImageData): HistogramData {
+export function computeHistogram(image: ScopeImage): HistogramData {
   const r = new Uint32Array(256);
   const g = new Uint32Array(256);
   const b = new Uint32Array(256);
   const luma = new Uint32Array(256);
-  const data = imageData.data;
+  const data = image.data;
 
   for (let i = 0; i < data.length; i += 4) {
     const rv = data[i];
@@ -20,8 +22,7 @@ export function computeHistogram(imageData: ImageData): HistogramData {
     r[rv]++;
     g[gv]++;
     b[bv]++;
-    const y = (0.2126 * rv + 0.7152 * gv + 0.0722 * bv) | 0;
-    luma[y]++;
+    luma[luma709(rv, gv, bv)]++;
   }
 
   let max = 0;

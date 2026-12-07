@@ -10,11 +10,19 @@ export interface GridSetPayload {
   columns: number;
 }
 
+/** The content script's answer to `page/info`. */
+export interface PageInfo {
+  url: string;
+  title: string;
+  scroll: [number, number];
+}
+
 export type PanelToContent =
   | { type: 'capture/start'; streamId: string }
   | { type: 'capture/stop' }
   | ({ type: 'grid/set' } & GridSetPayload)
-  | { type: 'histogram/mode'; mode: HistogramMode };
+  | { type: 'histogram/mode'; mode: HistogramMode }
+  | { type: 'page/info' };
 
 export type ContentToPanel =
   | { type: 'capture/ready'; width: number; height: number }

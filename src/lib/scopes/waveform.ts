@@ -1,4 +1,5 @@
 import type { HistogramScale } from './histogram';
+import { luma709, type ScopeImage } from './image';
 
 export type WaveformMode = 'luma' | 'parade' | 'rgb';
 
@@ -10,17 +11,18 @@ export interface WaveformRenderOptions {
 const BIN_HEIGHT = 256;
 const DEFAULT_OUTPUT_WIDTH = 512;
 
+export type ChannelAccessor = (i: number, data: Uint8ClampedArray) => number;
+
 /**
- * Builds a 2D density map from an ImageData for a single channel or luma.
- * The returned buffer is row-major with bins.length === outputWidth * 256.
- * Row 0 corresponds to value 255 (top of the waveform); row 255 to value 0.
+ * Density map for one channel: bins[(255 - level) * outputWidth + x].
+ * Row 0 is level 255, the top of the waveform.
  */
-function computeBins(
-  imageData: ImageData,
+export function computeWaveformBins(
+  image: ScopeImage,
   outputWidth: number,
-  accessor: (i: number, data: Uint8ClampedArray) => number,
+  accessor: ChannelAccessor,
 ): { bins: Uint32Array; max: number } {
-  const { data, width: srcW, height: srcH } = imageData;
+  const { data, width: srcW, height: srcH } = image;
   const bins = new Uint32Array(outputWidth * BIN_HEIGHT);
   let max = 0;
   const step = outputWidth / srcW;
@@ -41,11 +43,9 @@ function computeBins(
   return { bins, max };
 }
 
-function lumaAccessor(i: number, d: Uint8ClampedArray): number {
-  return (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) | 0;
-}
+export const lumaAccessor: ChannelAccessor = (i, d) => luma709(d[i], d[i + 1], d[i + 2]);
 
-function channelAccessor(offset: 0 | 1 | 2): (i: number, d: Uint8ClampedArray) => number {
+function channelAccessor(offset: 0 | 1 | 2): ChannelAccessor {
   return (i, d) => d[i + offset];
 }
 
@@ -155,15 +155,15 @@ export function drawWaveform(
   drawVerticalGuides(ctx, w, h);
 
   if (mode === 'luma') {
-    const { bins, max } = computeBins(imageData, DEFAULT_OUTPUT_WIDTH, lumaAccessor);
+    const { bins, max } = computeWaveformBins(imageData, DEFAULT_OUTPUT_WIDTH, lumaAccessor);
     const img = binsToImageData(bins, max, DEFAULT_OUTPUT_WIDTH, [180, 255, 200], scale);
     blitImageData(ctx, img, 0, 0, w, h);
     return;
   }
 
-  const r = computeBins(imageData, DEFAULT_OUTPUT_WIDTH, channelAccessor(0));
-  const g = computeBins(imageData, DEFAULT_OUTPUT_WIDTH, channelAccessor(1));
-  const b = computeBins(imageData, DEFAULT_OUTPUT_WIDTH, channelAccessor(2));
+  const r = computeWaveformBins(imageData, DEFAULT_OUTPUT_WIDTH, channelAccessor(0));
+  const g = computeWaveformBins(imageData, DEFAULT_OUTPUT_WIDTH, channelAccessor(1));
+  const b = computeWaveformBins(imageData, DEFAULT_OUTPUT_WIDTH, channelAccessor(2));
 
   const rImg = binsToImageData(r.bins, r.max, DEFAULT_OUTPUT_WIDTH, [255, 80, 80], scale);
   const gImg = binsToImageData(g.bins, g.max, DEFAULT_OUTPUT_WIDTH, [80, 230, 110], scale);

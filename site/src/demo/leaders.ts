@@ -1,6 +1,8 @@
 import type { HistogramMode } from '@ext/scopes/histogram';
+import { luma709 } from '@ext/scopes/image';
+import { rgbToYcbcr } from '@ext/scopes/vectorscope';
 import type { WaveformMode } from '@ext/scopes/waveform';
-import { cbcr709, luma709, parseCssColor, type RGB } from './color';
+import { parseCssColor, type RGB } from './color';
 import { isScope, type Scope } from './panes';
 
 interface Lead {
@@ -84,7 +86,7 @@ export function createLeaders(layers: Record<Scope, HTMLElement>): Leaders {
     const w = layer.clientWidth;
     if (!w) return;
     if (mode === 'luma') {
-      place('histogram', (luma709(rgb) / 255) * w, 0, lead.label, NEUTRAL, { isHot });
+      place('histogram', (luma709(...rgb) / 255) * w, 0, lead.label, NEUTRAL, { isHot });
       return;
     }
     const neutral = rgb[0] === rgb[1] && rgb[1] === rgb[2];
@@ -106,7 +108,7 @@ export function createLeaders(layers: Record<Scope, HTMLElement>): Leaders {
     // NOTE: parade splits the frame into three; a single x position would point at the wrong channel.
     if (!w || mode === 'parade') return;
     const x = Math.min(1, Math.max(0, (rect.left + rect.width / 2) / vw)) * w;
-    const y = ((255 - luma709(rgb) + 0.5) / 256) * h;
+    const y = ((255 - luma709(...rgb) + 0.5) / 256) * h;
     place('waveform', x, y, lead.label, NEUTRAL, { isHot, low: y < 24 });
   }
 
@@ -115,7 +117,7 @@ export function createLeaders(layers: Record<Scope, HTMLElement>): Leaders {
     const w = layer.clientWidth;
     const h = layer.clientHeight;
     if (!w) return;
-    const { cb, cr } = cbcr709(rgb);
+    const { cb, cr } = rgbToYcbcr(...rgb);
     if (!isHot && Math.hypot(cb, cr) < MIN_CHROMA) return;
     const plot = Math.min(w, h);
     vectorMarks.push({

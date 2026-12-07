@@ -19,6 +19,10 @@ site/node_modules
 site/.astro
 site/dist
 
+# mcp workspace
+mcp/node_modules
+mcp/dist
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
